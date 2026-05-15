@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($path = \"C:\\\\Users\\\\Administrator\\\\Desktop\\\\备课.skill\\\\备课.doc\"; $bytes = [System.IO.File]::ReadAllBytes\\($path\\); $header = $bytes[0..15] -join \" \"; Write-Host \"Header: $header\"; Write-Host \"Size: $\\($bytes.Length\\) bytes\"; try { $text = [System.Text.Encoding]::Default.GetString\\($bytes\\); Write-Host \"=== Raw text ===\"; $text.Substring\\(0, [Math]::Min\\(2000, $text.Length\\)\\) } catch { Write-Host \"Cannot decode text\" })",
+      "PowerShell(New-Item *)",
+      "Skill(writing-plans)",
+      "PowerShell(git *)"
+    ]
+  }
+}
