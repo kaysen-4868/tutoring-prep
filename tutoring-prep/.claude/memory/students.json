@@ -1,0 +1,38 @@
+{
+  "_metadata": {
+    "description": "学生信息记忆索引",
+    "version": "1.0",
+    "last_updated": "2026-05-16"
+  },
+  "students": {
+    "小明": {
+      "name": "小明",
+      "grade": "六年级",
+      "subject": "英语",
+      "textbook": "人教版",
+      "topic": "定语从句",
+      "school_type": "普通",
+      "exam_type": "单元测",
+      "weak_points": "关系代词选用规律",
+      "learning_style": "视觉型",
+      "teaching_style": "鼓励型",
+      "duration": 60,
+      "last_updated": "2026-05-16"
+    },
+    "小红": {
+      "name": "小红",
+      "grade": "六年级",
+      "subject": "英语",
+      "textbook": "人教版",
+      "topic": "非限定性定语从句",
+      "unit": "第二单元",
+      "school_type": "普通",
+      "exam_type": "单元测",
+      "weak_points": "全薄弱",
+      "learning_style": "视觉���",
+      "teaching_style": "幽默型",
+      "duration": 60,
+      "last_updated": "2026-05-16"
+    }
+  }
+}
