@@ -3,8 +3,27 @@
   <component name="ChangeListManager">
     <list default="true" id="ae835577-0f51-4dfe-ba2c-362f5a89af25" name="更改" comment="记忆功能">
       <change beforePath="$PROJECT_DIR$/.claude/settings.local.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/LICENSE" beforeDir="false" afterPath="$PROJECT_DIR$/LICENSE" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/tutoring-prep.md" beforeDir="false" afterPath="$PROJECT_DIR$/tutoring-prep/tutoring-prep.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/tutoring-prep.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/tutoring-prep.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/2026-05-15-定语从句教案-design.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/superpowers/plans/2026-05-15-定语从句教案-implementation.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/.claude/memory/students.json" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/memory/students.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/call_logs/call_log_20260517.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/call_logs/call_log_20260517.jsonl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/call_logs/call_log_20260517_sample.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/call_logs/call_log_20260517_sample.jsonl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/gen_plan.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/generate_plan.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/generate_with_ai.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generate_with_ai.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/generation_reports/report_20260517_103000_sample.json" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/generation_reports/report_20260517_103000_sample.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/generation_reports/report_20260517_184348.json" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/generation_reports/report_20260517_184348.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/model_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/model_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/tutoring-prep.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/SKILL.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/tutoring-prep.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/app.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/教案/~$_定语从句_教案.docx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/教案/小明_定语从句_教案.docx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/教案/郑浩南_be动词_教案.docx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/教案/郑浩南_动词不定式_教案.docx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tutoring-prep/教案/郑浩南_宾语从句_教案.docx" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -14,14 +33,14 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="Ryan" />
+        <entry key="$PROJECT_DIR$" value="Ryan1" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 6
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 6
+}</component>
   <component name="ProjectId" id="3DnI4Sh4OUtictUmryT8jk1UTO2" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -34,11 +53,20 @@
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "Ryan1",
+    "git-widget-placeholder": "Ryan2",
     "kotlin-language-version-configured": "true",
     "nodejs_package_manager_path": "npm"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep\scripts\备课" />
+      <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep\scripts" />
+      <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep" />
+      <recent name="D:\develop\tutoring-prep\.claude\skills\test\scripts" />
+      <recent name="D:\develop\tutoring-prep\scripts" />
+    </key>
+  </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="默认任务">
       <changelist id="ae835577-0f51-4dfe-ba2c-362f5a89af25" name="更改" comment="" />
@@ -60,6 +88,29 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="origin/master" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="记忆功能" />

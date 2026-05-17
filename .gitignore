@@ -160,3 +160,13 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 
+# 敏感配置文件，绝对不能上传
+.env
+# Python缓存文件
+__pycache__/
+*.pyc
+# 本地日志文件（脱敏后再单独上传）
+*.log
+# 编辑器本地配置
+.vscode/
+.idea/
