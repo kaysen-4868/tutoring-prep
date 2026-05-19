@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-05-18 12:42:30",
+  "success": false,
+  "student_info": {
+    "name": "小明",
+    "subject": "英语",
+    "grade": "六年级",
+    "textbook": "人教版",
+    "topic": "动词时态",
+    "school_type": "普通",
+    "exam_type": "单元测",
+    "weak_points": "各时态均需强化",
+    "learning_style": "视觉型",
+    "teaching_style": "鼓励型",
+    "duration": 60,
+    "date": "2026-05-18"
+  },
+  "word_file": null,
+  "performance": {},
+  "error": "请求错误: 400 Client Error: Bad Request for url: https://ai.gitee.com/v1/chat/completions"
+}

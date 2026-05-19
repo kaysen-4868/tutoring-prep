@@ -54,7 +54,11 @@ description: >
     - 教学风格倾向（幽默型/严谨型/鼓励型）
     - 本次课时长（默认 60 分钟，可调整为 45/90/120 分钟）
 3. **信息确认后生成预览大纲**，让用户确认或修改环节与时间分配。
-4. **用户确认后，生成完整的 Word 教案文件**，并保存到 `教案` 文件夹。
+4. **用户确认后，调用 MiniMax 模型生成教案详细内容**：
+    - 将学生信息传给 `GiteeAIModelService.generate_teaching_plan()`
+    - MiniMax 返回完整的教案 JSON（含教学目标、知识点、例题、练习等）
+5. **拿到 MiniMax 返回的 JSON 后，调用 `app.py` 的 `create_teaching_plan()` 生成 Word 文档**，保存到 `教案` 文件夹。
+6. **调用日志自动记录**（通过 `model_service.py` 的 `_save_call_log()` 写入 `call_logs/` 目录）。
 
 # Word 教案文件规范
 ## 整体要求
@@ -132,10 +136,13 @@ description: >
 - 各模块之间紧凑排列，避免大段留白
 
 # 代码规范
-生成 Word 文档的 Python 代码请参考 `app.py` 文件。
-运行该代码前，需要先安装依赖：
+- **MiniMax 模型调用**：参考 `scripts/model_service.py`（`GiteeAIModelService` 类）
+- **完整编排流程**：参考 `scripts/generate_with_ai.py`（`generate_teaching_plan_with_ai()` 函数）
+- **Word 文档生成**：参考 `scripts/app.py`（`create_teaching_plan()` 函数）
+- **调用日志**：自动写入 `scripts/call_logs/` 目录（由 `model_service.py` 的 `_save_call_log()` 处理）
+- **依赖安装**：
 ```bash
-pip install python-docx
+pip install python-docx requests
 ```
 
 # 交互示例（供你理解流程）
@@ -146,7 +153,7 @@ pip install python-docx
 ...（逐步收集信息，直到所有必填项齐全）
 助手：已收到信息。我为小明设计了一节关于"一元一次方程"的教案，时间分配如下... 是否调整？
 用户：没问题，生成教案。
-助手：（生成 Python 代码并执行，创建 `教案/小明_一元一次方程_教案.docx`）教案已生成，已保存到 `教案` 文件夹中，可直接用 Word 打开使用。
+助手：（调用 MiniMax API → 获取教案 JSON → 生成 Word 文档）教案已生成，已保存到 `教案` 文件夹中，可直接用 Word 打开使用。
 
 # 注意事项
 - 在未得到用户明确确认前，不要直接生成 Word 文件。

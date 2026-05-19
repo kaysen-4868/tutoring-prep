@@ -127,7 +127,7 @@ class GiteeAIModelService:
 
     def generate_teaching_plan(self, student_info: dict) -> dict:
         """
-        生���家教备课教案内容
+        生成家教备课教案内容
 
         参数:
             student_info: 学生信息字典，包含:
@@ -190,7 +190,7 @@ class GiteeAIModelService:
 
     def _build_prompt(self, student_info: dict) -> str:
         """构建教案生成提示词"""
-        return f"""你是一位专业的家教��师备课助手。请根据以下学生信息，生成一份详细的家教备课教案。
+        return f"""你是一位专业的家教老师备课助手。请根据以下学生信息，生成一份详细的家教备课教案。
 
 学生信息：
 - 学生姓名：{student_info['name']}
