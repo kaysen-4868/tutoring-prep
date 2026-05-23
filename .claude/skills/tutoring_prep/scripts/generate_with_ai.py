@@ -26,7 +26,7 @@ from model_service import GiteeAIModelService, get_call_stats
 def generate_teaching_plan_with_ai(
     api_key: str,
     student_info: dict,
-    model: str = "MiniMax_M2.7",
+    model: str = "MiniMax-M2.7",
     output_dir: str = None
 ) -> dict:
     """
@@ -66,7 +66,7 @@ def generate_teaching_plan_with_ai(
     print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating Word document...")
 
     try:
-        word_file = tutoring_prep.create_teaching_plan(student_info, plan_content)
+        word_file = tutoring_prep.create_teaching_plan(student_info, plan_content, output_dir)
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Word saved: {word_file}")
 
         return {
@@ -126,7 +126,7 @@ def save_generation_report(result: dict, report_path: str = None):
     return report_path
 
 
-def batch_generate(api_key: str, student_list: list, model: str = "MiniMax_M2.7"):
+def batch_generate(api_key: str, student_list: list, model: str = "MiniMax-M2.7"):
     """
     Batch generate lesson plans
 

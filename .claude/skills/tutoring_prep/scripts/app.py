@@ -105,15 +105,21 @@ def add_paragraph(doc, text, font_name='宋体', font_size=FONT_SIZE_SONG_WU,
     return p
 
 
-def create_teaching_plan(student_info, plan_content):
+def create_teaching_plan(student_info, plan_content, output_dir=None):
     """
     生成 Word 教案文件（严格按 templete.txt 排版规范）
 
     参数:
         student_info: dict, 学生信息
         plan_content: dict, 教案内容
+        output_dir: str, 输出目录，默认为根目录下的 教案 文件夹
     """
-    folder_path = os.path.join(os.path.dirname(__file__), '教案')
+    if output_dir is None:
+        # 默认输出到项目根目录下的 教案 文件夹
+        output_dir = os.path.abspath(os.path.join(
+            os.path.dirname(__file__), '..', '..', '..', '..', '教案'
+        ))
+    folder_path = output_dir
     if not os.path.exists(folder_path):
         os.makedirs(folder_path)
 

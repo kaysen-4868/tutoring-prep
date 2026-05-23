@@ -36,7 +36,7 @@ description: >
 
 # 文件输出配置
 - **输出格式**：Word 文档（.docx）
-- **保存路径**：当前目录下的 `教案` 文件夹
+- **保存路径**：项目根目录下的 `教案` 文件夹（即 `{项目根目录}/教案/`）
 - **文件名格式**：`{学生昵称}_{课题}_教案.docx`
 - **自动创建**：如果 `教案` 文件夹不存在，程序会自动创建
 
@@ -57,7 +57,7 @@ description: >
 4. **用户确认后，调用 MiniMax 模型生成教案详细内容**：
     - 将学生信息传给 `GiteeAIModelService.generate_teaching_plan()`
     - MiniMax 返回完整的教案 JSON（含教学目标、知识点、例题、练习等）
-5. **拿到 MiniMax 返回的 JSON 后，调用 `app.py` 的 `create_teaching_plan()` 生成 Word 文档**，保存到 `教案` 文件夹。
+5. **拿到 MiniMax 返回的 JSON 后，调用 `app.py` 的 `create_teaching_plan()` 生成 Word 文档**，保存到项目根目录下的 `教案` 文件夹。
 6. **调用日志自动记录**（通过 `model_service.py` 的 `_save_call_log()` 写入 `call_logs/` 目录）。
 
 # Word 教案文件规范
@@ -166,7 +166,7 @@ pip install python-docx requests
 ...（逐步收集信息，直到所有必填项齐全）
 助手：已收到信息。我为小明设计了一节关于"一元一次方程"的教案，时间分配如下... 是否调整？
 用户：没问题，生成教案。
-助手：（调用 MiniMax API → 获取教案 JSON → 生成 Word 文档）教案已生成，已保存到 `教案` 文件夹中，可直接用 Word 打开使用。
+助手：（调用 MiniMax API → 获取教案 JSON → 生成 Word 文档）教案已生成，已保存到项目根目录下的 `教案` 文件夹中，可直接用 Word 打开使用。
 
 # 注意事项
 - 在未得到用户明确确认前，不要直接生成 Word 文件。
