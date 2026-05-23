@@ -125,6 +125,51 @@ class GiteeAIModelService:
         with open(log_file, "a", encoding="utf-8") as f:
             f.write(json.dumps(log_data, ensure_ascii=False) + "\n")
 
+    @staticmethod
+    def _fix_json(raw: str) -> str:
+        """修复 LLM 生成 JSON 的常见格式问题"""
+        import re
+
+        # 1. 修复尾随逗号: [1, 2,] -> [1, 2],  {"a": 1,} -> {"a": 1}
+        raw = re.sub(r",\s*([}\]])", r"\1", raw)
+
+        # 2. 修复字符串值中未转义的双引号
+        #    逐字符扫描，在字符串值内部将未转义的 " 替换为 '
+        chars = []
+        in_str = False
+        i = 0
+        while i < len(raw):
+            ch = raw[i]
+            if ch == '"':
+                # 如果前一个是反斜杠，说明是转义引号，保留
+                if i > 0 and raw[i-1] == '\\':
+                    chars.append(ch)
+                    i += 1
+                    continue
+                if not in_str:
+                    in_str = True
+                    chars.append(ch)
+                else:
+                    # 在字符串内部遇到引号，判断是否是值的结束
+                    # 安全规则：如果后面紧跟着 , ] } : 或空白+逗号/括号，则是结束引号
+                    rest = raw[i+1:].lstrip()
+                    if rest and rest[0] in ',:]}':
+                        in_str = False
+                        chars.append(ch)
+                    else:
+                        # 否则是字符串内部的未转义引号，替换为 '
+                        chars.append("'")
+                i += 1
+            elif ch == '\\' and in_str and i + 1 < len(raw):
+                chars.append(ch)
+                chars.append(raw[i + 1])
+                i += 2
+            else:
+                chars.append(ch)
+                i += 1
+
+        return "".join(chars)
+
     def generate_teaching_plan(self, student_info: dict) -> dict:
         """
         生成家教备课教案内容
@@ -166,7 +211,8 @@ class GiteeAIModelService:
                 elif "```" in content:
                     content = content.split("```")[1].split("```")[0]
 
-                plan_content = json.loads(content.strip())
+                content = self._fix_json(content.strip())
+                plan_content = json.loads(content)
                 return {
                     "success": True,
                     "plan_content": plan_content,
@@ -305,7 +351,6 @@ if __name__ == "__main__":
 
     service = GiteeAIModelService(
         api_key="AMSIIEA0FFBSYM5OJNSY8FVM1GFVSTZIT3QNE917",
-        model="minimax_2.7"
     )
 
     print("正在调用模型...")
