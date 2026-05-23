@@ -183,8 +183,7 @@ if __name__ == "__main__":
         "date": datetime.now().strftime("%Y-%m-%d"),
     }
 
-    api_key = "AMSIIEA0FFBSYM5OJNSY8FVM1GFVSTZIT3QNE917"
-
+    api_key = "YQSSYPTCYCCXECTKQK8LLCGDVEIXAJH4QAITPMVT"
     print("AI Lesson Plan Generator Test")
     print("=" * 50)
 

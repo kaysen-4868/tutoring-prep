@@ -2,16 +2,15 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="ae835577-0f51-4dfe-ba2c-362f5a89af25" name="更改" comment="完善项目结构">
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/generation_reports/report_20260517_103000_sample.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/generation_reports/report_20260517_184348.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/call_logs/call_log_20260523.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/call_logs/call_log_20260523.jsonl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generate_plan.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generate_with_ai.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generate_with_ai.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generation_reports/report_20260518_124230.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generation_reports/report_20260518_124454.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/run_lesson_plan.py" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/call_logs/call_log_20260517.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/call_logs/call_log_20260517_sample.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/generate_with_ai.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/generation_reports/report_20260517_103000_sample.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/generation_reports/report_20260517_184348.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/model_service.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/教案/郑浩南_be动词_教案.docx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/教案/郑浩南_动词不定式_教案.docx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tutoring-prep/教案/郑浩南_宾语从句_教案.docx" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -43,7 +42,8 @@
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
     &quot;git-widget-placeholder&quot;: &quot;Ryan2&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;Errors&quot;
   }
 }</component>
   <component name="RecentsManager">
@@ -79,7 +79,23 @@
       <option name="project" value="LOCAL" />
       <updated>1779026207210</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="完善项目结构">
+      <option name="closed" value="true" />
+      <created>1779026615156</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1779026615156</updated>
+    </task>
+    <task id="LOCAL-00004" summary="完善项目结构">
+      <option name="closed" value="true" />
+      <created>1779026683685</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1779026683685</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -96,7 +112,7 @@
                   <entry key="branch">
                     <value>
                       <list>
-                        <option value="origin/master" />
+                        <option value="origin/test1" />
                       </list>
                     </value>
                   </entry>
