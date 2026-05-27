@@ -52,7 +52,7 @@ class GiteeAIModelService:
         start_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
 
         try:
-            response = requests.post(url, headers=headers, json=payload, timeout=120)
+            response = requests.post(url, headers=headers, json=payload, timeout=300)
             response.raise_for_status()
             result = response.json()
 
@@ -349,9 +349,15 @@ if __name__ == "__main__":
     print("Gitee.AI 模型服务封装测试")
     print("=" * 50)
 
-    service = GiteeAIModelService(
-        api_key="AMSIIEA0FFBSYM5OJNSY8FVM1GFVSTZIT3QNE917",
-    )
+    # 从环境变量读取API密钥
+    api_key = os.environ.get("GITEE_AI_API_KEY")
+    if not api_key:
+        print("错误：请设置环境变量 GITEE_AI_API_KEY")
+        print("在Windows上运行: set GITEE_AI_API_KEY=你的密钥")
+        print("在Linux/Mac上运行: export GITEE_AI_API_KEY=你的密钥")
+        exit(1)
+
+    service = GiteeAIModelService(api_key=api_key)
 
     print("正在调用模型...")
     result = service.chat([

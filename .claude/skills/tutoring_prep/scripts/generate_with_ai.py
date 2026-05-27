@@ -183,7 +183,14 @@ if __name__ == "__main__":
         "date": datetime.now().strftime("%Y-%m-%d"),
     }
 
-    api_key = "YQSSYPTCYCCXECTKQK8LLCGDVEIXAJH4QAITPMVT"
+    # 从环境变量读取API密钥
+    api_key = os.environ.get("GITEE_AI_API_KEY")
+    if not api_key:
+        print("错误：请设置环境变量 GITEE_AI_API_KEY")
+        print("在Windows上运行: set GITEE_AI_API_KEY=你的密钥")
+        print("在Linux/Mac上运行: export GITEE_AI_API_KEY=你的密钥")
+        exit(1)
+
     print("AI Lesson Plan Generator Test")
     print("=" * 50)
 

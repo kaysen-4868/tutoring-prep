@@ -64,10 +64,22 @@ pip install python-docx requests
 
 ### 2. 配置API密钥
 
-在代码中设置您的Gitee.AI API密钥：
+通过环境变量设置您的Gitee.AI API密钥：
 
+**Windows:**
+```cmd
+set GITEE_AI_API_KEY=你的API密钥
+```
+
+**Linux/Mac:**
+```bash
+export GITEE_AI_API_KEY=你的API密钥
+```
+
+或使用Python运行时设置：
 ```python
-api_key = "AMSIIEA0FFBSYM5OJNSY8FVM1GFVSTZIT3QNE917"
+import os
+os.environ["GITEE_AI_API_KEY"] = "你的API密钥"
 ```
 
 ### 3. 运行示例

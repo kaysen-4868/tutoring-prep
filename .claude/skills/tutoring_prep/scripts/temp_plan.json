@@ -1,0 +1,195 @@
+{
+  "teaching_objectives": {
+    "knowledge": [
+      "掌握一般现在时、一般过去时、一般将来时、现在进行时的基本构成和用法",
+      "能够准确判断句子所处时态并正确使用动词形式",
+      "理解各时态在不同情境中的应用场景"
+    ],
+    "method": "通过情境创设、对比分析、练习巩固等方法，帮助学生建立时态思维，能够在实际语境中灵活运用不同时态表达思想。"
+  },
+  "key_points": "四大基本时态（一般现在时、一般过去时、一般将来时、现在进行时）的结构、标志性时间状语及实际应用",
+  "difficult_points": "不规则动词过去式的记忆、一般现在时第三人称单数变化、现在进行时与一般现在时的区分",
+  "common_mistakes": [
+    "忽略第三人称单数动词加s/es",
+    "be动词与实义动词在否定句、疑问句中的混用",
+    "一般过去时忘记使用动词过去式",
+    "现在进行时误用be going to结构",
+    "时间状语与时态不匹配"
+  ],
+  "time_allocation": [
+    {
+      "环节": "热身导入",
+      "时长": 5,
+      "要点": "通过图片或情境引出时态概念，激发学习兴趣"
+    },
+    {
+      "环节": "知识讲解",
+      "时长": 20,
+      "要点": "系统讲解四种基本时态的定义、结构、时间状语和使用场景"
+    },
+    {
+      "环节": "例题分析",
+      "时长": 10,
+      "要点": "通过典型例题展示各时态的解题思路和技巧"
+    },
+    {
+      "环节": "随堂练习",
+      "时长": 10,
+      "要点": "即时检测学生对知识的理解和运用能力"
+    },
+    {
+      "环节": "错题讲解与总结",
+      "时长": 10,
+      "要点": "针对练习中的错误进行针对性讲解，强化记忆"
+    },
+    {
+      "环节": "作业布置与答疑",
+      "时长": 5,
+      "要点": "明确作业要求，解答学生疑问"
+    }
+  ],
+  "knowledge_points": [
+    {
+      "名称": "一般现在时",
+      "定义": "表示经常性、习惯性动作或客观真理",
+      "解释": "就像每天早上太阳从东方升起一样，是经常发生或永恒不变的事实",
+      "考法": "选择题、填空题、完成句子，常与always、usually、often等时间副词连用",
+      "易错": "第三人称单数时动词忘记加s/es；否定句和疑问句中be动词与助动词do的混淆"
+    },
+    {
+      "名称": "一般过去时",
+      "定义": "表示过去某个时间发生的动作或存在的状态",
+      "解释": "像翻看相册里的老照片，回忆已经发生过的事情",
+      "考法": "动词过去式变形、不规则动词变化、过去时间状语识别",
+      "易错": "规则动词过去式-ed的发音规则不清；不规则动词过去式记忆混乱"
+    },
+    {
+      "名称": "一般将来时",
+      "定义": "表示将来某个时间会发生的动作或存在的状态",
+      "解释": "像制定未来的计划，还没发生但已经安排好",
+      "考法": "will与be going to的区别使用、be going to结构的变化形式",
+      "易错": "will和be going to混用；be going to中be动词遗漏"
+    },
+    {
+      "名称": "现在进行时",
+      "定义": "表示正在进行的动作",
+      "解释": "像正在播放的视频，定格在此时此刻正在发生的动作",
+      "考法": "be动词+动词-ing形式；now、at the moment等时间标志词",
+      "易错": "动词-ing形式变化规则（双写、去e等）掌握不清"
+    }
+  ],
+  "examples": [
+    {
+      "题": "She _______ (watch) TV every evening.",
+      "考点": "一般现在时第三人称单数",
+      "解析": "根据时间状语every evening判断为一般现在时，主语she为第三人称单数，谓语动词需要加s。答案为watches。",
+      "点拨": "看到always、usually、often、every day/week等频率副词或时间状语时，要考虑一般现在时，并注意第三人称单数动词变化。",
+      "变式": "He often _______ (play) football after school."
+    },
+    {
+      "题": "Tom _______ (go) to Beijing last week.",
+      "考点": "一般过去时动词形式",
+      "解析": "根据时间状语last week判断为一般过去时，go的过去式为went。答案为went。",
+      "点拨": "last开头的短语（last week/month/year）、yesterday、ago等都是一般过去时的标志词，动词要变为过去式。",
+      "变式": "They _______ (visit) the museum yesterday."
+    },
+    {
+      "题": "Look! The children _______ (play) in the park.",
+      "考点": "现在进行时结构",
+      "解析": "根据Look!判断动作正在进行，使用现在进行时be+doing结构。答案为are playing。",
+      "点拨": "Look、Listen、now等提示词出现时，句子很可能使用现在进行时。",
+      "变式": "Listen! Someone _______ (sing) in the next room."
+    },
+    {
+      "题": "I _______ (travel) to Shanghai tomorrow.",
+      "考点": "一般将来时will结构",
+      "解析": "根据时间状语tomorrow判断为一般将来时，使用will+动词原形。答案为will travel。",
+      "点拨": "tomorrow、next week、in the future等表示将来时间的词语提示使用一般将来时。will表示临时决定，be going to表示计划安排。",
+      "变式": "She _______ (be) a teacher when she grows up."
+    }
+  ],
+  "exercises": [
+    {
+      "题": "My mother _______ (cook) dinner at home every day.",
+      "答案": "cooks",
+      "解析": "every day表示经常性动作，使用一般现在时，主语my mother为第三人称单数，动词cook加s。"
+    },
+    {
+      "题": "We _______ (visit) the Great Wall last summer.",
+      "答案": "visited",
+      "解析": "last summer表示过去时间，使用一般过去时，visit直接加-ed。"
+    },
+    {
+      "题": "The baby _______ (cry) now. Please be quiet.",
+      "答案": "is crying",
+      "解析": "now提示动作正在进行，使用现在进行时，主语the baby为第三人称单数，用is crying。"
+    },
+    {
+      "题": "_______ you _______ (see) the film tomorrow?",
+      "答案": "Will; see",
+      "解析": "tomorrow表示将来时间，使用一般将来时，will+动词原形，will放在句首首字母大写。"
+    },
+    {
+      "题": "He _______ (not like) coffee when he was young.",
+      "答案": "didn't like",
+      "解析": "when he was young表示过去时间，句子使用一般过去时，否定句用did not+动词原形，like用原形。"
+    }
+  ],
+  "homework_basic": [
+    {
+      "题": "用所给动词的适当形式填空：1) Tom often _______ (read) books. 2) Yesterday, I _______ (meet) my old friend. 3) Next week, they _______ (go) camping.",
+      "用时": 15,
+      "批改重点": "检查动词时态变化是否正确，第三人称单数是否加s/es"
+    },
+    {
+      "题": "按要求改写句子：1) She watches TV every evening. (改为否定句) 2) They played football yesterday. (改为一般疑问句)",
+      "用时": 10,
+      "批改重点": "否定句和疑问句的语序、be动词和助动词的使用"
+    },
+    {
+      "题": "判断下列句子时态并改正错误：1) He go to school by bus every day. 2) They are going to visit the museum last week.",
+      "用时": 10,
+      "批改重点": "能否准确识别时态错误并正确改正"
+    }
+  ],
+  "homework_advanced": [
+    {
+      "题": "阅读短文，用所给动词的适当形式填空：Last summer, I (1)_______ (go) to Beijing with my family. We (2)_______ (visit) many famous places. Now I still (3)_______ (remember) that trip. Tomorrow, I (4)_______ (share) the photos with my classmates.",
+      "用时": 15,
+      "批改重点": "能否根据上下文语境准确判断不同时态"
+    },
+    {
+      "题": "写作练习：用英语写一篇60词左右的短文，描述你上周日做的事情和下周末的计划，注意正确使用时态。",
+      "用时": 20,
+      "批改重点": "时态使用的准确性和连贯性，是否能区分过去时和将来时"
+    },
+    {
+      "题": "对比练习：写出下列动词的过去式和过去分词形式，并造句：go, eat, see, buy, write, take",
+      "用时": 15,
+      "批改重点": "不规则动词变化的准确性，句子语法的完整性"
+    }
+  ],
+  "knowledge_summary": [
+    "一般现在时：主语+动词原形/三单形式（+s/es）+其他；标志词：always, usually, often, every day等",
+    "一般过去时：主语+动词过去式+其他；规则动词加-ed，不规则动词需单独记忆；标志词：yesterday, last week, ago等",
+    "一般将来时：主语+will+动词原形 或 主语+am/is/are+going to+动词原形；标志词：tomorrow, next week, in the future等",
+    "现在进行时：主语+am/is/are+动词-ing；标志词：now, look, listen, at the moment等",
+    "Be动词：am/is/are（现在）；was/were（过去）",
+    "助动词do/does用于一般现在时的否定句和疑问句；did用于一般过去时"
+  ],
+  "key_questions": [
+    "如何快速判断一个句子应该使用哪种时态？",
+    "一般过去时和现在完成时有什么区别？",
+    "will和be going to在表示将来时有什么区别和使用场景？",
+    "为什么一般现在时第三人称单数动词要加s/es？",
+    "现在进行时和一般现在时都能表示正在发生的事吗？有什么区别？"
+  ],
+  "mistake_quick_ref": [
+    "第三人称单数忘加s/es：He like→He likes",
+    "一般过去时用动词原形：She go→She went",
+    "现在进行时漏掉be动词：She reading→She is reading",
+    "否定句中两个动词连用：He doesn't likes→He doesn't like",
+    "时间状语与时态不匹配：last week用一般现在时→last week用一般过去时"
+  ],
+  "parent_communication": "家长您好！今天我们复习了英语动词时态，主要涉及一般现在时、一般过去时、一般将来时和现在进行时四个基本时态。小明对这些时态的基本概念有一定了解，但在实际运用中还需要加强练习。建议：1）每天花10分钟复习不规则动词过去式；2）督促完成作业时注意检查动词形式变化；3）可以让孩子用英语描述自己的一天或计划，帮助在实际语境中运用时态。近期需要重点关注第三人称单数动词变化和不规则动词的掌握情况。如有任何问题，欢迎随时沟通！"
+}
