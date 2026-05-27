@@ -1,15 +1,28 @@
 # -*- coding: utf-8 -*-
 """
 家教备课 PPT 生成器
-依赖：pip install python-pptx
+依赖：pip install python-pptx Pillow requests
 """
 import os
+import base64
+import requests
+from io import BytesIO
+from PIL import Image
 from pptx import Presentation
-from pptx.util import Cm, Pt, Inches
+from pptx.util import Cm, Pt, Inches, Emu
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.oxml.ns import nsmap
+
+# 尝试导入model_service，如果失败则跳过AI功能
+try:
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+    from model_service import GiteeAIModelService
+    AI_SERVICE_AVAILABLE = True
+except ImportError:
+    AI_SERVICE_AVAILABLE = False
 
 
 # 配色方案
@@ -83,7 +96,96 @@ def add_bullet_text(text_frame, items, font_size=16, bullet=True):
         p.space_after = Pt(6)
 
 
-def create_teaching_ppt(student_info, plan_content, output_path=None):
+def _download_image(url: str) -> Image.Image:
+    """从URL下载图片并返回PIL Image对象"""
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+        return Image.open(BytesIO(response.content))
+    except Exception:
+        return None
+
+
+def _decode_base64_image(b64_data: str) -> Image.Image:
+    """从base64数据解码图片并返回PIL Image对象"""
+    try:
+        image_data = base64.b64decode(b64_data)
+        return Image.open(BytesIO(image_data))
+    except Exception:
+        return None
+
+
+def _save_temp_image(image: Image.Image, student_name: str, topic: str, index: int) -> str:
+    """保存临时图片到教案文件夹"""
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    folder_path = os.path.join(script_dir, '..', '..', '..', '..', '..', '教案')
+    if not os.path.exists(folder_path):
+        os.makedirs(folder_path)
+
+    filename = f"{student_name}_{topic}_配图_{index}.png"
+    filepath = os.path.join(folder_path, filename)
+    image.save(filepath, 'PNG')
+    return filepath
+
+
+def _generate_ai_image(prompt: str, api_key: str) -> Image.Image:
+    """调用AI生成图片"""
+    if not AI_SERVICE_AVAILABLE:
+        return None
+
+    service = GiteeAIModelService(api_key)
+    result = service.generate_image(
+        prompt=prompt,
+        size="1024x1024",
+        n=1
+    )
+
+    if result["success"] and result["images"]:
+        image_url = result["images"][0]
+        if image_url.startswith("data:"):
+            # base64格式
+            b64_data = image_url.split(",")[1] if "," in image_url else image_url
+            return _decode_base64_image(b64_data)
+        else:
+            # URL格式
+            return _download_image(image_url)
+    return None
+
+
+def add_image_to_slide(slide, image_path: str, left: Cm, top: Cm, width: Cm = None, height: Cm = None):
+    """向幻灯片添加图片，自动计算尺寸以保持比例"""
+    if not os.path.exists(image_path):
+        return
+
+    try:
+        img = Image.open(image_path)
+        img_width, img_height = img.size
+
+        # 如果没有指定尺寸，根据图片比例计算
+        if width is None and height is None:
+            # 默认最大宽度10cm，保持比例
+            max_width = Cm(10)
+            ratio = img_width / img_height
+            if ratio > 1:
+                width = max_width
+                height = Cm(max_width / ratio)
+            else:
+                height = max_width
+                width = Cm(max_width * ratio)
+        elif width is None:
+            ratio = img_width / img_height
+            width = Cm(height * ratio)
+        elif height is None:
+            ratio = img_width / img_height
+            height = Cm(width / ratio)
+
+        pic = slide.shapes.add_picture(image_path, left, top, width, height)
+        return pic
+    except Exception:
+        return None
+
+
+def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=None):
     """
     生成教学 PPT
 
@@ -119,6 +221,7 @@ def create_teaching_ppt(student_info, plan_content, output_path=None):
             - parent_communication: 家长沟通要点
 
         output_path: str, 输出路径（可选，默认保存到教案文件夹）
+        api_key: str, AI图像生成API密钥（可选，不提供则不生成配图）
 
     返回:
         str, 生成的 PPT 文件路径
@@ -129,7 +232,7 @@ def create_teaching_ppt(student_info, plan_content, output_path=None):
 
     # 自动创建教案文件夹
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    folder_path = os.path.join(script_dir, '教案')
+    folder_path = os.path.join(script_dir, '..', '..', '..', '..', '..', '教案')
     if not os.path.exists(folder_path):
         os.makedirs(folder_path)
 
@@ -154,7 +257,7 @@ def create_teaching_ppt(student_info, plan_content, output_path=None):
     _add_time_allocation_slide(prs, plan_content)
 
     # ========== 幻灯片 6-N: 知识讲解 ==========
-    _add_knowledge_slides(prs, plan_content)
+    _add_knowledge_slides(prs, plan_content, student_info, api_key)
 
     # ========== 幻灯片: 例题精讲 ==========
     _add_examples_slides(prs, plan_content)
@@ -342,8 +445,11 @@ def _add_key_difficult_slide(prs, plan_content):
         p.font.color.rgb = COLOR_PRIMARY
         p.space_after = Pt(6)
 
+        # 确保 content 是字符串
+        if isinstance(content, list):
+            content = '；'.join(content)
         p = tf.add_paragraph()
-        p.text = content
+        p.text = str(content)
         p.font.name = '宋体'
         p.font.size = Pt(18)
         p.font.color.rgb = COLOR_TEXT
@@ -392,15 +498,50 @@ def _add_time_allocation_slide(prs, plan_content):
             p.alignment = PP_ALIGN.CENTER
 
 
-def _add_knowledge_slides(prs, plan_content):
-    """添加知识讲解幻灯片"""
+def _add_knowledge_slides(prs, plan_content, student_info, api_key=None):
+    """添加知识讲解幻灯片（支持AI配图）"""
     for i, kp in enumerate(plan_content['knowledge_points'], 1):
         slide_layout = prs.slide_layouts[6]
         slide = prs.slides.add_slide(slide_layout)
         add_slide_title(slide, f"三、知识讲解 ({i}/{len(plan_content['knowledge_points'])})")
 
+        # 尝试生成AI配图
+        image_path = None
+        if api_key:
+            try:
+                # 构建配图提示词
+                image_prompt = (
+                    f"教育插图：{kp['名称']}，"
+                    f"定义：{kp['定义']}，"
+                    f"通俗解释：{kp['解释']}，"
+                    f"科目：{student_info['subject']}，"
+                    f"年级：{student_info['grade']}，"
+                    f"风格：简洁清晰的教学示意图，适合家教辅导使用，"
+                    f"背景：浅色系，有适当留白"
+                )
+                generated_image = _generate_ai_image(image_prompt, api_key)
+                if generated_image:
+                    image_path = _save_temp_image(
+                        generated_image,
+                        student_info['name'],
+                        student_info['topic'],
+                        i
+                    )
+            except Exception:
+                pass
+
+        # 如果有配图，放在页面左侧；否则文本居左
+        if image_path and os.path.exists(image_path):
+            # 左侧放图片
+            add_image_to_slide(slide, image_path, Cm(0.5), Cm(2.3), width=Cm(9))
+            text_left = Cm(10)
+            text_width = Cm(23)
+        else:
+            text_left = Cm(1.5)
+            text_width = Cm(30)
+
         # 知识点名称
-        title_box = slide.shapes.add_textbox(Cm(1.5), Cm(2.3), Cm(30), Cm(1))
+        title_box = slide.shapes.add_textbox(text_left, Cm(2.3), text_width, Cm(1))
         tf = title_box.text_frame
         p = tf.paragraphs[0]
         p.text = kp['名称']
@@ -410,7 +551,7 @@ def _add_knowledge_slides(prs, plan_content):
         p.font.color.rgb = COLOR_ACCENT
 
         # 内容
-        content_box = slide.shapes.add_textbox(Cm(1.5), Cm(3.5), Cm(30), Cm(13))
+        content_box = slide.shapes.add_textbox(text_left, Cm(3.5), text_width, Cm(13))
         tf = content_box.text_frame
         tf.word_wrap = True
 

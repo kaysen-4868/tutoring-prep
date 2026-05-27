@@ -2,8 +2,9 @@
 name: tutoring-prep
 description: >
   专业家教备课助手。通过对话引导收集学生信息，自动生成结构完整的
-  Word 格式教案，并保存到本地教案文件夹。支持学生信息记忆索引，
-  可存储多名学生信息并随时调用修改。
+  Word 格式教案和 PPT 演示文稿，并保存到本地教案文件夹。支持 AI 生成
+  知识点配图（图文结合），支持学生信息记忆索引，可存储多名学生信息
+  并随时调用修改。
 ---
 # 关键词触发
 - **触发词**：`我要备课`
@@ -35,9 +36,10 @@ description: >
 你的所有回答必须使用中文。
 
 # 文件输出配置
-- **输出格式**：Word 文档（.docx）
-- **保存路径**：项目根目录下的 `教案` 文件夹（即 `{项目根目录}/教案/`）
-- **文件名格式**：`{学生昵称}_{课题}_教案.docx`
+生成两类文件，保存在项目根目录下的 `教案` 文件夹：
+- **Word 教案**：`.docx` 格式，文件名 `{学生昵称}_{课题}_教案.docx`
+- **PPT 演示文稿**：`.pptx` 格式，文件名 `{学生昵称}_{课题}_教案.pptx`
+- **AI 配图**：生成的知识讲解配图保存在教案文件夹，文件名 `{学生昵称}_{课题}_配图_{序号}.png`
 - **自动创建**：如果 `教案` 文件夹不存在，程序会自动创建
 
 # 核心交互规则
@@ -57,7 +59,10 @@ description: >
 4. **用户确认后，调用 MiniMax 模型生成教案详细内容**：
     - 将学生信息传给 `GiteeAIModelService.generate_teaching_plan()`
     - MiniMax 返回完整的教案 JSON（含教学目标、知识点、例题、练习等）
-5. **拿到 MiniMax 返回的 JSON 后，调用 `app.py` 的 `create_teaching_plan()` 生成 Word 文档**，保存到项目根目录下的 `教案` 文件夹。
+5. **拿到 MiniMax 返回的 JSON 后，生成 Word 教案和 PPT 演示文稿**：
+    - 调用 `app.py` 的 `create_teaching_plan()` 生成 Word 文档，保存到 `教案` 文件夹
+    - 调用 `ppt_generator/create_teaching_ppt()` 生成 PPT 文稿，保存到 `教案` 文件夹
+    - 如提供 `api_key`（Gitee.AI API密钥），PPT 知识讲解页会自动调用 AI 生成配图
 6. **调用日志自动记录**（通过 `model_service.py` 的 `_save_call_log()` 写入 `call_logs/` 目录）。
 
 # Word 教案文件规范
@@ -148,14 +153,38 @@ description: >
 - 注意事项：使用框线或背景色块突出显示
 - 各模块之间紧凑排列，避免大段留白
 
+# PPT 演示文稿规范
+> **生成器**：`scripts/ppt_generator/ppt_generator.py`
+> **依赖**：python-pptx, Pillow, requests
+
+## 页面结构
+| 页码 | 内容 |
+|------|------|
+| 1 | 封面（标题、学生信息） |
+| 2 | 目录 |
+| 3 | 教学目标 |
+| 4 | 重难点与常见误区 |
+| 5 | 教学流程与时间分配（表格） |
+| 6-N | 知识讲解（每知识点一页，含 AI 配图） |
+| N+1 | 例题精讲（每例题一页） |
+| 最后 | 随堂练习、课后作业、总结 |
+
+## 图文结合功能
+- **AI 配图**：知识讲解页面支持自动调用 Gitee.AI 图像生成 API 为每个知识点生成示意图
+- **配图位置**：页面左侧，右侧显示知识点文字说明
+- **图片格式**：PNG，1024x1024 像素
+- **调用条件**：需提供有效的 `api_key` 参数
+
 # 代码规范
-- **MiniMax 模型调用**：参考 `scripts/model_service.py`（`GiteeAIModelService` 类）
+- **MiniMax 文本模型调用**：参考 `scripts/model_service.py`（`GiteeAIModelService` 类）
+- **MiniMax 图像模型调用**：`GiteeAIModelService.generate_image()` 方法
 - **完整编排流程**：参考 `scripts/generate_with_ai.py`（`generate_teaching_plan_with_ai()` 函数）
 - **Word 文档生成**：参考 `scripts/app.py`（`create_teaching_plan()` 函数）
+- **PPT 生成**：参考 `scripts/ppt_generator/ppt_generator.py`（`create_teaching_ppt()` 函数）
 - **调用日志**：自动写入 `scripts/call_logs/` 目录（由 `model_service.py` 的 `_save_call_log()` 处理）
 - **依赖安装**：
 ```bash
-pip install python-docx requests
+pip install python-docx python-pptx Pillow requests
 ```
 
 # 交互示例（供你理解流程）
@@ -166,11 +195,12 @@ pip install python-docx requests
 ...（逐步收集信息，直到所有必填项齐全）
 助手：已收到信息。我为小明设计了一节关于"一元一次方程"的教案，时间分配如下... 是否调整？
 用户：没问题，生成教案。
-助手：（调用 MiniMax API → 获取教案 JSON → 生成 Word 文档）教案已生成，已保存到项目根目录下的 `教案` 文件夹中，可直接用 Word 打开使用。
+助手：（调用 MiniMax API → 获取教案 JSON → 生成 Word 文档和 PPT）教案和 PPT 已生成，已保存到项目根目录下的 `教案` 文件夹中。
 
 # 注意事项
-- 在未得到用户明确确认前，不要直接生成 Word 文件。
+- 在未得到用户明确确认前，不要直接生成文件。
 - 如果用户中途修改某个信息（如调整时间、换例题），只需更新对应部分，无需重新生成整个文件，但最终仍应输出完整代码。
 - 代码中不要包含 emoji 或非打印符号。
 - 所有公式、化学方程式等需使用纯文本或简单表格排版。
 - 必须确保 `教案` 文件夹存在或自动创建。
+- PPT 配图生成需要有效的 Gitee.AI API 密钥，如未提供则跳过配图步骤。

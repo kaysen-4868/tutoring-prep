@@ -125,6 +125,75 @@ class GiteeAIModelService:
         with open(log_file, "a", encoding="utf-8") as f:
             f.write(json.dumps(log_data, ensure_ascii=False) + "\n")
 
+    def generate_image(self, prompt: str, size: str = "1024x1024", n: int = 1) -> dict:
+        """
+        调用Gitee.AI图像生成API
+
+        ��数:
+            prompt: 图像描述提示词
+            size: 图像尺寸，支持 1024x1024, 512x512, 256x256 等
+            n: 生成数量（目前支持1）
+
+        返回:
+            dict: 包含图像URL或base64数据
+        """
+        url = f"{self.base_url}/images/generations"
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}"
+        }
+        payload = {
+            "model": "minimax-image-01",
+            "prompt": prompt,
+            "size": size,
+            "n": n
+        }
+
+        start_time = time.time()
+        start_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+
+        try:
+            response = requests.post(url, headers=headers, json=payload, timeout=180)
+            response.raise_for_status()
+            result = response.json()
+
+            end_time = time.time()
+            end_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            latency_ms = round((end_time - start_time) * 1000, 2)
+
+            # 记录调用日志
+            self._save_call_log({
+                "start_time": start_datetime,
+                "end_time": end_datetime,
+                "latency_ms": latency_ms,
+                "type": "image_generation",
+                "model": "minimax-image-01",
+                "prompt": prompt[:200] + "..." if len(prompt) > 200 else prompt,
+            })
+
+            # 解析返回的图像数据
+            image_data = result.get("data", [])
+            if image_data:
+                return {
+                    "success": True,
+                    "images": [img.get("url") or img.get("b64_json") for img in image_data],
+                    "latency_ms": latency_ms,
+                    "raw_response": result
+                }
+            else:
+                return {
+                    "success": False,
+                    "error": "未获取到图像数据",
+                    "latency_ms": latency_ms
+                }
+
+        except requests.exceptions.Timeout:
+            return self._error_result("图像生成请求超时（超过180秒）", start_datetime)
+        except requests.exceptions.RequestException as e:
+            return self._error_result(f"图像生成请求错误: {str(e)}", start_datetime)
+        except (KeyError, IndexError, json.JSONDecodeError) as e:
+            return self._error_result(f"图像生成响应解析错误: {str(e)}", start_datetime)
+
     @staticmethod
     def _fix_json(raw: str) -> str:
         """修复 LLM 生成 JSON 的常见格式问题"""

@@ -22,21 +22,31 @@ tutoring_prep = import_tutoring_prep()
 
 from model_service import GiteeAIModelService, get_call_stats
 
+# 导入 PPT 生成器
+try:
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "ppt_generator"))
+    from ppt_generator import create_teaching_ppt
+    PPT_GENERATOR_AVAILABLE = True
+except Exception:
+    PPT_GENERATOR_AVAILABLE = False
+
 
 def generate_teaching_plan_with_ai(
     api_key: str,
     student_info: dict,
     model: str = "MiniMax-M2.7",
-    output_dir: str = None
+    output_dir: str = None,
+    generate_ppt: bool = True
 ) -> dict:
     """
-    Generate lesson plan using AI and save as Word document
+    Generate lesson plan using AI and save as Word document and PPT
 
     Args:
         api_key: Gitee.AI API key
         student_info: Student info dict
         model: Model name to use
         output_dir: Output directory
+        generate_ppt: Whether to generate PPT (default True)
 
     Returns:
         dict: Result containing generation status
@@ -55,7 +65,8 @@ def generate_teaching_plan_with_ai(
             "error": result["error"],
             "student_info": student_info,
             "plan_content": None,
-            "word_file": None
+            "word_file": None,
+            "ppt_file": None
         }
 
     plan_content = result["plan_content"]
@@ -68,19 +79,6 @@ def generate_teaching_plan_with_ai(
     try:
         word_file = tutoring_prep.create_teaching_plan(student_info, plan_content, output_dir)
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Word saved: {word_file}")
-
-        return {
-            "success": True,
-            "student_info": student_info,
-            "plan_content": plan_content,
-            "word_file": word_file,
-            "performance": {
-                "latency_ms": result["latency_ms"],
-                "total_tokens": result["total_tokens"],
-                "model": model
-            }
-        }
-
     except Exception as e:
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Word generation failed: {str(e)}")
         return {
@@ -89,12 +87,35 @@ def generate_teaching_plan_with_ai(
             "student_info": student_info,
             "plan_content": plan_content,
             "word_file": None,
+            "ppt_file": None,
             "performance": {
                 "latency_ms": result["latency_ms"],
                 "total_tokens": result["total_tokens"],
                 "model": model
             }
         }
+
+    ppt_file = None
+    if generate_ppt and PPT_GENERATOR_AVAILABLE:
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating PPT...")
+        try:
+            ppt_file = create_teaching_ppt(student_info, plan_content, output_path=None, api_key=api_key)
+            print(f"[{datetime.now().strftime('%H:%M:%S')}] PPT saved: {ppt_file}")
+        except Exception as e:
+            print(f"[{datetime.now().strftime('%H:%M:%S')}] PPT generation failed: {str(e)}")
+
+    return {
+        "success": True,
+        "student_info": student_info,
+        "plan_content": plan_content,
+        "word_file": word_file,
+        "ppt_file": ppt_file,
+        "performance": {
+            "latency_ms": result["latency_ms"],
+            "total_tokens": result["total_tokens"],
+            "model": model
+        }
+    }
 
 
 def save_generation_report(result: dict, report_path: str = None):
@@ -113,6 +134,7 @@ def save_generation_report(result: dict, report_path: str = None):
         "success": result["success"],
         "student_info": result["student_info"],
         "word_file": result.get("word_file"),
+        "ppt_file": result.get("ppt_file"),
         "performance": result.get("performance", {}),
     }
 
