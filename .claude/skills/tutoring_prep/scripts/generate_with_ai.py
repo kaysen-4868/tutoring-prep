@@ -205,7 +205,14 @@ if __name__ == "__main__":
         "date": datetime.now().strftime("%Y-%m-%d"),
     }
 
-    api_key = "YQSSYPTCYCCXECTKQK8LLCGDVEIXAJH4QAITPMVT"
+    # 从环境变量加载 API Key
+    from dotenv import load_dotenv
+    import os
+    load_dotenv()
+    api_key = os.getenv("GITEE_AI_API_KEY")
+    if not api_key:
+        print("错误：请设置 GITEE_AI_API_KEY 环境变量，或在 .env 文件中配置")
+        exit(1)
     print("AI Lesson Plan Generator Test")
     print("=" * 50)
 

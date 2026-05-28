@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="ae835577-0f51-4dfe-ba2c-362f5a89af25" name="更改" comment="完善项目结构">
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/generation_reports/report_20260517_103000_sample.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/generation_reports/report_20260517_184348.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/call_logs/call_log_20260523.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/call_logs/call_log_20260523.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generate_plan.py" beforeDir="false" />
+    <list default="true" id="ae835577-0f51-4dfe-ba2c-362f5a89af25" name="更改" comment="版本1.0.0">
+      <change beforePath="$PROJECT_DIR$/.claude/docs/superpowers/plans/2026-05-27-long-term-learning-plan.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/docs/superpowers/specs/2026-05-27-long-term-learning-plan-design.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/SKILL.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/SKILL.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/call_logs/call_log_20260527.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/call_logs/call_log_20260527.jsonl" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generate_with_ai.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generate_with_ai.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generation_reports/report_20260518_124230.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generation_reports/report_20260518_124454.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/run_lesson_plan.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/memory/learning_plans.json" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/memory/learning_plans.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/memory/students.json" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/memory/students.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/model_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/model_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/examples/example_usage.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/examples/example_usage.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/ppt_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/ppt_generator.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/templete.txt" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/templete.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -17,10 +22,17 @@
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="Ryan1" />
+        <entry key="$PROJECT_DIR$" value="合并测试" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -33,20 +45,27 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;Ryan2&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;Errors&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "合并测试",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/develop/tutoring-prep/.claude/skills/tutoring_prep/scripts/ppt_generator",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "项目",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "Errors"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep\scripts\ppt_generator" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep\scripts\备课" />
       <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep\scripts" />
@@ -95,7 +114,15 @@
       <option name="project" value="LOCAL" />
       <updated>1779026683685</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="版本1.0.0">
+      <option name="closed" value="true" />
+      <created>1779528464988</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1779528464988</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -112,7 +139,7 @@
                   <entry key="branch">
                     <value>
                       <list>
-                        <option value="origin/test1" />
+                        <option value="origin/Ryan2" />
                       </list>
                     </value>
                   </entry>
@@ -127,6 +154,18 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="记忆功能" />
     <MESSAGE value="完善项目结构" />
-    <option name="LAST_COMMIT_MESSAGE" value="完善项目结构" />
+    <MESSAGE value="版本1.0.0" />
+    <option name="LAST_COMMIT_MESSAGE" value="版本1.0.0" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/model_service.py</url>
+          <line>5</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
 </project>

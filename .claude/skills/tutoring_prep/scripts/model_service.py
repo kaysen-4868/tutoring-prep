@@ -415,12 +415,18 @@ def get_call_stats(log_dir: Optional[str] = None) -> dict:
 
 if __name__ == "__main__":
     # 测试代码
+    from dotenv import load_dotenv
+    import os
+    load_dotenv()
+    api_key = os.getenv("GITEE_AI_API_KEY")
+    if not api_key:
+        print("错误：请设置 GITEE_AI_API_KEY 环境变量，或在 .env 文件中配置")
+        exit(1)
+
     print("Gitee.AI 模型服务封装测试")
     print("=" * 50)
 
-    service = GiteeAIModelService(
-        api_key="AMSIIEA0FFBSYM5OJNSY8FVM1GFVSTZIT3QNE917",
-    )
+    service = GiteeAIModelService(api_key=api_key)
 
     print("正在调用模型...")
     result = service.chat([
