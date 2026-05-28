@@ -2,7 +2,7 @@
   "_metadata": {
     "description": "学生信息记忆索引",
     "version": "1.0",
-    "last_updated": "2026-05-23"
+    "last_updated": "2026-05-28"
   },
   "students": {
     "小明": {
@@ -33,6 +33,20 @@
       "teaching_style": "幽默型",
       "duration": 60,
       "last_updated": "2026-05-23"
+    },
+    "刘子": {
+      "name": "刘子",
+      "grade": "初一",
+      "subject": "英语",
+      "textbook": "人教版",
+      "topic": "初中语法",
+      "school_type": "普通",
+      "exam_type": "无",
+      "weak_points": "基础薄弱，各方面都需要加强",
+      "learning_style": "视觉型",
+      "teaching_style": "幽默型",
+      "duration": 90,
+      "last_updated": "2026-05-28"
     }
   }
 }

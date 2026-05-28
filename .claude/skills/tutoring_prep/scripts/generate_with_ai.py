@@ -195,7 +195,7 @@ if __name__ == "__main__":
     student_info = {
         "name": "小明",
         "subject": "英语",
-        "grade": "六年���",
+        "grade": "六年级",
         "topic": "定语从句",
         "textbook": "人教版",
         "school_type": "普通",

@@ -2,7 +2,36 @@
   "_metadata": {
     "description": "学生学习计划索引",
     "version": "1.0",
-    "last_updated": ""
+    "last_updated": "2026-05-28T14:52"
   },
-  "plans": {}
+  "plans": {
+    "刘子": {
+      "student_name": "刘子",
+      "grade": "初一",
+      "subject": "英语",
+      "textbook": "人教版",
+      "school_type": "普通",
+      "exam_type": "无",
+      "weak_points": "基础薄弱，各方面都需要加强",
+      "learning_style": "视觉型",
+      "teaching_style": "幽默型",
+      "duration": 90,
+      "created_at": "2026-05-28",
+      "last_updated": "2026-05-28T14:52",
+      "chapters": [
+        { "id": 1, "name": "词类概览：名词、动词、形容词、副词", "status": "completed", "completed_at": "2026-05-28", "lesson_file": "刘子_第1章 词类概览：名词、动词、形容词、副词_教案" },
+        { "id": 2, "name": "代词：人称代词、指示代词、所有格代词", "status": "pending" },
+        { "id": 3, "name": "数词与量词", "status": "pending" },
+        { "id": 4, "name": "介词与介词短语", "status": "pending" },
+        { "id": 5, "name": "连词与并列句", "status": "pending" },
+        { "id": 6, "name": "动词时态（一）：一般现在时", "status": "pending" },
+        { "id": 7, "name": "动词时态（二）：一般过去时与一般将来时", "status": "pending" },
+        { "id": 8, "name": "情态动词 can、may、must", "status": "pending" },
+        { "id": 9, "name": "There be 句型", "status": "pending" },
+        { "id": 10, "name": "疑问句：一般疑问句与特殊疑问句", "status": "pending" },
+        { "id": 11, "name": "祈使句与感叹句", "status": "pending" },
+        { "id": 12, "name": "形容词和副词的比较级与最高级", "status": "pending" }
+      ]
+    }
+  }
 }

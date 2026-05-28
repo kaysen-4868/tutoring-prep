@@ -75,7 +75,7 @@ plan_content = {
 
 # 生成 PPT（默认保存到 教案 文件夹）
 output_path = create_teaching_ppt(student_info, plan_content)
-print(f"PPT 已��成：{output_path}")
+print(f"PPT 已生成：{output_path}")
 
 # 指定输出路径
 # output_path = create_teaching_ppt(student_info, plan_content, output_path="D:/自定义路径/教案.pptx")

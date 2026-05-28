@@ -72,7 +72,7 @@ def main():
     print(f"PPT 已生成：{output_path}")
 
     # 也可以指定输出路径
-    # output_path = create_teaching_ppt(student_info, plan_content, output_path="D:/自定义路径/���案.pptx")
+    # output_path = create_teaching_ppt(student_info, plan_content, output_path="D:/自定义路径/教案.pptx")
     # print(f"PPT 已生成：{output_path}")
 
 

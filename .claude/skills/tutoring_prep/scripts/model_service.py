@@ -129,7 +129,7 @@ class GiteeAIModelService:
         """
         调用Gitee.AI图像生成API
 
-        ��数:
+        参数:
             prompt: 图像描述提示词
             size: 图像尺寸，支持 1024x1024, 512x512, 256x256 等
             n: 生成数量（目前支持1）

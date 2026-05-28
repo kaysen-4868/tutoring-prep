@@ -25,7 +25,7 @@ call_logs/ (JSONL 调用日志)
 
 ### 核心模块职责
 
-**model_service.py** - Gitee.AI API 封���
+**model_service.py** - Gitee.AI API 封装
 - `GiteeAIModelService` 类封装 OpenAI 兼容格式的 API 调用
 - `chat()` - 通用对话接口
 - `generate_teaching_plan()` - 生成教案 JSON（含 JSON 修复逻辑）
@@ -35,7 +35,7 @@ call_logs/ (JSONL 调用日志)
 **app.py** - Word 教案生成器
 - `create_teaching_plan(student_info, plan_content, output_dir)` 生成 `.docx`
 - 严格遵循 `templete.txt` 排版规范（A4、页边距、字体层级、表格样式）
-- ���用 `python-docx`，动态导入（文件名含连字符无法直接 import）
+- 使用 `python-docx`，动态导入（文件名含连字符无法直接 import）
 
 **generate_with_ai.py** - 主程序
 - `generate_teaching_plan_with_ai()` - 完整流程：AI生成 → Word → PPT
