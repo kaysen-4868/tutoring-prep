@@ -1,21 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="ae835577-0f51-4dfe-ba2c-362f5a89af25" name="更改" comment="版本1.0.0">
-      <change beforePath="$PROJECT_DIR$/.claude/docs/superpowers/plans/2026-05-27-long-term-learning-plan.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/docs/superpowers/specs/2026-05-27-long-term-learning-plan-design.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/SKILL.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/SKILL.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/call_logs/call_log_20260527.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/call_logs/call_log_20260527.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generate_with_ai.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/generate_with_ai.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/memory/learning_plans.json" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/memory/learning_plans.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/memory/students.json" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/memory/students.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/model_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/model_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/examples/example_usage.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/examples/example_usage.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/ppt_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/ppt_generator/ppt_generator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/templete.txt" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/templete.txt" afterDir="false" />
+    <list default="true" id="ae835577-0f51-4dfe-ba2c-362f5a89af25" name="更改" comment="版本1.1.0">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/demo.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/geogebra_generator/demo.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/geogebra_api.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/geogebra_generator/geogebra_api.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/数学图片生成经验.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/geogebra_generator/数学图片生成经验.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -52,7 +42,7 @@
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "合并测试",
+    "git-widget-placeholder": "合并测试的数学生图开发",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "D:/develop/tutoring-prep/.claude/skills/tutoring_prep/scripts/ppt_generator",
     "nodejs_package_manager_path": "npm",
@@ -67,11 +57,11 @@
       <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep\scripts\ppt_generator" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep\scripts\geogebra_generator" />
       <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep\scripts\备课" />
       <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep\scripts" />
       <recent name="D:\develop\tutoring-prep\.claude\skills\tutoring_prep" />
       <recent name="D:\develop\tutoring-prep\.claude\skills\test\scripts" />
-      <recent name="D:\develop\tutoring-prep\scripts" />
     </key>
   </component>
   <component name="TaskManager">
@@ -122,7 +112,23 @@
       <option name="project" value="LOCAL" />
       <updated>1779528464988</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="版本1.1.0">
+      <option name="closed" value="true" />
+      <created>1779944132323</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1779944132323</updated>
+    </task>
+    <task id="LOCAL-00007" summary="版本1.1.0">
+      <option name="closed" value="true" />
+      <created>1779944265096</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1779944265096</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -155,7 +161,8 @@
     <MESSAGE value="记忆功能" />
     <MESSAGE value="完善项目结构" />
     <MESSAGE value="版本1.0.0" />
-    <option name="LAST_COMMIT_MESSAGE" value="版本1.0.0" />
+    <MESSAGE value="版本1.1.0" />
+    <option name="LAST_COMMIT_MESSAGE" value="版本1.1.0" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
