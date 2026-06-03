@@ -6,6 +6,13 @@ PPT 生成器 - 将教案内容转换为 PowerPoint 演示文稿
 import os
 import sys
 
+# 导入数学符号规范化工具
+try:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from math_normalizer import latex_to_unicode
+except ImportError:
+    def latex_to_unicode(text): return text
+
 # 尝试导入 python-pptx
 try:
     from pptx import Presentation
@@ -304,8 +311,9 @@ def _create_knowledge_slide(prs, knowledge_point, index, image_path=None):
     slide_layout = prs.slide_layouts[6]
     slide = prs.slides.add_slide(slide_layout)
 
-    # 标题
-    title = f"三、知识讲解 {index}. {knowledge_point.get('名称', '')}"
+    # 标题（数学符号书面化）
+    kp_name = latex_to_unicode(knowledge_point.get('名称', ''))
+    title = f"三、知识讲解 {index}. {kp_name}"
     _add_title_shape(
         slide, title,
         Inches(0.3), Inches(0.3), Inches(9.4), Inches(0.8),
@@ -327,7 +335,7 @@ def _create_knowledge_slide(prs, knowledge_point, index, image_path=None):
         content_left = Inches(0.5)
         content_width = Inches(9)
 
-    # 定义
+    # 定义（数学符号书面化）
     _add_title_shape(
         slide, "定义/概念",
         content_left, Inches(y_pos), content_width, Inches(0.4),
@@ -340,12 +348,12 @@ def _create_knowledge_slide(prs, knowledge_point, index, image_path=None):
     tf = shape.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = knowledge_point.get('定义', '')
+    p.text = latex_to_unicode(knowledge_point.get('定义', ''))
     p.font.size = Pt(14)
     p.font.color.rgb = COLOR_TEXT
     y_pos += 0.6
 
-    # 通俗化解释
+    # 通俗化解释（数学符号书面化）
     _add_title_shape(
         slide, "通俗化解释",
         content_left, Inches(y_pos), content_width, Inches(0.4),
@@ -358,12 +366,12 @@ def _create_knowledge_slide(prs, knowledge_point, index, image_path=None):
     tf = shape.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = knowledge_point.get('解释', '')
+    p.text = latex_to_unicode(knowledge_point.get('解释', ''))
     p.font.size = Pt(14)
     p.font.color.rgb = COLOR_TEXT
     y_pos += 0.6
 
-    # 常见考法
+    # 常见考法（数学符号书面化）
     _add_title_shape(
         slide, "常见考法",
         content_left, Inches(y_pos), content_width, Inches(0.4),
@@ -376,12 +384,12 @@ def _create_knowledge_slide(prs, knowledge_point, index, image_path=None):
     tf = shape.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = knowledge_point.get('考法', '')
+    p.text = latex_to_unicode(knowledge_point.get('考法', ''))
     p.font.size = Pt(14)
     p.font.color.rgb = COLOR_TEXT
     y_pos += 0.5
 
-    # 易错提示
+    # 易错提示（数学符号书面化）
     _add_title_shape(
         slide, "易错提示",
         content_left, Inches(y_pos), content_width, Inches(0.4),
@@ -394,7 +402,7 @@ def _create_knowledge_slide(prs, knowledge_point, index, image_path=None):
     tf = shape.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = knowledge_point.get('易错', '')
+    p.text = latex_to_unicode(knowledge_point.get('易错', ''))
     p.font.size = Pt(14)
     p.font.color.rgb = RGBColor(192, 0, 0)
 
@@ -416,7 +424,7 @@ def _create_example_slide(prs, example, index):
 
     y_pos = 1.2
 
-    # 题目（用浅灰背景框）
+    # 题目（用浅灰背景框，数学符号书面化）
     shape = slide.shapes.add_shape(
         MSO_SHAPE.ROUNDED_RECTANGLE,
         Inches(0.5), Inches(y_pos), Inches(9), Inches(0.8)
@@ -427,14 +435,14 @@ def _create_example_slide(prs, example, index):
     tf = shape.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = f"题目：{example.get('题', '')}"
+    p.text = f"题目：{latex_to_unicode(example.get('题', ''))}"
     p.font.size = Pt(18)
     p.font.bold = True
     p.font.color.rgb = COLOR_TEXT
     p.alignment = PP_ALIGN.CENTER
     y_pos += 1.0
 
-    # 考点分析
+    # 考点分析（数学符号书面化）
     _add_title_shape(
         slide, "考点分析",
         Inches(0.5), Inches(y_pos), Inches(9), Inches(0.4),
@@ -447,12 +455,12 @@ def _create_example_slide(prs, example, index):
     tf = shape.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = example.get('考点', '')
+    p.text = latex_to_unicode(example.get('考点', ''))
     p.font.size = Pt(14)
     p.font.color.rgb = COLOR_TEXT
     y_pos += 0.6
 
-    # 完整解析
+    # 完整解析（数学符号书面化）
     _add_title_shape(
         slide, "完整解析",
         Inches(0.5), Inches(y_pos), Inches(9), Inches(0.4),
@@ -465,12 +473,12 @@ def _create_example_slide(prs, example, index):
     tf = shape.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = example.get('解析', '')
+    p.text = latex_to_unicode(example.get('解析', ''))
     p.font.size = Pt(14)
     p.font.color.rgb = COLOR_TEXT
     y_pos += 1.0
 
-    # 点拨语
+    # 点拨语（数学符号书面化）
     _add_title_shape(
         slide, "点拨语",
         Inches(0.5), Inches(y_pos), Inches(9), Inches(0.4),
@@ -483,13 +491,13 @@ def _create_example_slide(prs, example, index):
     tf = shape.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = example.get('点拨', '')
+    p.text = latex_to_unicode(example.get('点拨', ''))
     p.font.size = Pt(14)
     p.font.color.rgb = COLOR_TEXT
     p.font.italic = True
     y_pos += 0.6
 
-    # 变式拓展
+    # 变式拓展（数学符号书面化）
     _add_title_shape(
         slide, "变式拓展",
         Inches(0.5), Inches(y_pos), Inches(9), Inches(0.4),
@@ -502,7 +510,7 @@ def _create_example_slide(prs, example, index):
     tf = shape.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
-    p.text = example.get('变式', '')
+    p.text = latex_to_unicode(example.get('变式', ''))
     p.font.size = Pt(14)
     p.font.color.rgb = COLOR_TEXT
 
@@ -697,7 +705,7 @@ def _create_summary_slide(prs, plan_content):
     return slide
 
 
-def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=None):
+def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=None, image_map=None):
     """
     生成教学 PPT
 
@@ -706,6 +714,7 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
         plan_content: dict, 教案内容
         output_path: str, 输出路径（可选），默认保存到 教案 文件夹
         api_key: str, Gitee.AI API密钥（可选），用于生成知识配图
+        image_map: dict, 配图映射表（可选），key 为 'kp_0', 'ex_0' 等
 
     返回:
         str: 生成的 PPT 文件路径
@@ -731,8 +740,14 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
     knowledge_points = plan_content.get('knowledge_points', [])
     image_paths = {}
 
-    # 如果提供了 api_key，尝试生成配图
-    if api_key and knowledge_points:
+    # 优先使用 image_map 中的 GeoGebra 配图
+    if image_map:
+        for i in range(len(knowledge_points)):
+            if f'kp_{i}' in image_map:
+                image_paths[i] = image_map[f'kp_{i}']
+
+    # 如果没有 image_map 配图但提供了 api_key，尝试 AI 生成配图（降级）
+    if not image_paths and api_key and knowledge_points:
         try:
             sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
             from model_service import GiteeAIModelService
@@ -745,7 +760,8 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
             os.makedirs(images_dir, exist_ok=True)
 
             for i, kp in enumerate(knowledge_points):
-                # 构建图像生成提示词
+                if i in image_paths:
+                    continue  # 已有 GeoGebra 配图
                 prompt = f"教育插图：解释{student_info['subject']}概念'{kp.get('名称', '')}'，"
                 prompt += f"定义：{kp.get('定义', '')}，"
                 prompt += f"通俗解释：{kp.get('解释', '')}，"
@@ -755,14 +771,12 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
                 if result.get("success"):
                     images = result.get("images", [])
                     if images:
-                        # 保存图像
                         img_data = images[0]
                         img_path = os.path.join(
                             images_dir,
                             f"{student_info['name']}_{student_info['topic']}_配图_{i+1}.png"
                         )
                         if img_data.startswith('http'):
-                            # 如果是URL，下载图片
                             import requests as req
                             img_response = req.get(img_data)
                             if img_response.status_code == 200:
@@ -770,21 +784,23 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
                                     f.write(img_response.content)
                                 image_paths[i] = img_path
                         else:
-                            # 如果是 base64，解码保存
                             import base64
                             img_bytes = base64.b64decode(img_data)
                             with open(img_path, 'wb') as f:
                                 f.write(img_bytes)
                             image_paths[i] = img_path
         except Exception as e:
-            print(f"配图生成失败: {e}")
+            print(f"AI配图生成失败: {e}")
 
     for i, kp in enumerate(knowledge_points):
         _create_knowledge_slide(prs, kp, i + 1, image_path=image_paths.get(i))
 
-    # 6. 例题精讲
+    # 6. 例题精讲（含 image_map 配图）
     examples = plan_content.get('examples', [])
     for i, ex in enumerate(examples):
+        ex_image = None
+        if image_map and f'ex_{i}' in image_map:
+            ex_image = image_map[f'ex_{i}']
         _create_example_slide(prs, ex, i + 1)
 
     # 7. 随堂练习

@@ -6,11 +6,17 @@
 """
 import os
 from docx import Document
-from docx.shared import Pt, Cm, RGBColor, Emu
+from docx.shared import Pt, Cm, RGBColor, Emu, Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
+
+# 导入数学符号规范化工具
+try:
+    from math_normalizer import latex_to_unicode
+except ImportError:
+    def latex_to_unicode(text): return text
 
 
 # ========== 字体常量（按模板） ==========
@@ -105,7 +111,7 @@ def add_paragraph(doc, text, font_name='宋体', font_size=FONT_SIZE_SONG_WU,
     return p
 
 
-def create_teaching_plan(student_info, plan_content, output_dir=None):
+def create_teaching_plan(student_info, plan_content, output_dir=None, image_map=None):
     """
     生成 Word 教案文件（严格按 templete.txt 排版规范）
 
@@ -268,16 +274,16 @@ def create_teaching_plan(student_info, plan_content, output_dir=None):
 
     for i, kp in enumerate(plan_content['knowledge_points'], 1):
         # 知识点名称（四级标题：宋体，小四，加粗）
-        doc.add_heading(f"{i}. {kp['名称']}", level=4)
+        kp_name = latex_to_unicode(kp['名称'])
+        doc.add_heading(f"{i}. {kp_name}", level=4)
 
         details = [
-            f"定义/概念：{kp['定义']}",
-            f"通俗化解释：{kp['解释']}",
-            f"常见考法：{kp['考法']}",
-            f"易错提示：{kp['易错']}",
+            f"定义/概念：{latex_to_unicode(kp['定义'])}",
+            f"通俗化解释：{latex_to_unicode(kp['解释'])}",
+            f"常见考法：{latex_to_unicode(kp['考法'])}",
+            f"易错提示：{latex_to_unicode(kp['易错'])}",
         ]
         for detail in details:
-            # 标签加粗
             label, _, text = detail.partition('：')
             p = doc.add_paragraph()
             run_l = p.add_run(f"{label}：")
@@ -286,23 +292,39 @@ def create_teaching_plan(student_info, plan_content, output_dir=None):
             set_run_font(run_t, '宋体', FONT_SIZE_SONG_WU)
             set_body_para(p, before=0, after=2)
 
+        # 如果有配图，插入到知识点下方
+        if image_map and f'kp_{i-1}' in image_map:
+            img_path = image_map[f'kp_{i-1}']
+            if os.path.exists(img_path):
+                # 插入配图（宽度不超过 12cm）
+                p_img = doc.add_paragraph()
+                p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p_img.paragraph_format.first_line_indent = Pt(0)
+                run_img = p_img.add_run()
+                run_img.add_picture(img_path, width=Cm(10))
+
+                # 图注
+                add_paragraph(doc, f"图{i}：{kp_name} 示意图",
+                              font_name='宋体', font_size=FONT_SIZE_SONG_WU,
+                              alignment=WD_ALIGN_PARAGRAPH.CENTER, first_indent=0,
+                              before=2, after=6)
+
     # ========== 四、例题精讲（二级标题） ==========
     doc.add_heading("四、例题精讲", level=2)
 
     for i, ex in enumerate(plan_content['examples'], 1):
         # 例题区用浅灰底色
-        # 用表格模拟底色（单格无边框表格）
         ex_table = doc.add_table(rows=1, cols=1)
         ex_table.style = 'Table Grid'
         cell = ex_table.cell(0, 0)
         cell.text = ""
-        # 清除表格默认边框使底色区域更干净
         set_cell_border(cell, "nil", "nil", "nil", "nil", "0", "0", "0", "0")
         add_shading(cell, "F2F2F2")
 
         # 例标题
         p = cell.paragraphs[0]
-        run = p.add_run(f"例{i}：{ex['题']}")
+        ex_title = latex_to_unicode(ex['题'])
+        run = p.add_run(f"例{i}：{ex_title}")
         set_run_font(run, '黑体', FONT_SIZE_SONG_WU, True)
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.space_before = Pt(3)
@@ -310,10 +332,10 @@ def create_teaching_plan(student_info, plan_content, output_dir=None):
         p.paragraph_format.first_line_indent = Pt(0)
 
         details = [
-            ("考点分析", ex['考点']),
-            ("完整解析", ex['解析']),
-            ("点拨语", ex['点拨']),
-            ("变式拓展", ex['变式']),
+            ("考点分析", latex_to_unicode(ex['考点'])),
+            ("完整解析", latex_to_unicode(ex['解析'])),
+            ("点拨语", latex_to_unicode(ex['点拨'])),
+            ("变式拓展", latex_to_unicode(ex['变式'])),
         ]
         for label, value in details:
             p = cell.add_paragraph()
@@ -325,6 +347,21 @@ def create_teaching_plan(student_info, plan_content, output_dir=None):
             p.paragraph_format.space_before = Pt(1)
             p.paragraph_format.space_after = Pt(1)
             p.paragraph_format.first_line_indent = Pt(21)
+
+        # 如果有配图，插入到例题下方
+        if image_map and f'ex_{i-1}' in image_map:
+            img_path = image_map[f'ex_{i-1}']
+            if os.path.exists(img_path):
+                p_img = doc.add_paragraph()
+                p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p_img.paragraph_format.first_line_indent = Pt(0)
+                run_img = p_img.add_run()
+                run_img.add_picture(img_path, width=Cm(8))
+
+                add_paragraph(doc, f"图：例{i} 示意图",
+                              font_name='宋体', font_size=FONT_SIZE_SONG_WU,
+                              alignment=WD_ALIGN_PARAGRAPH.CENTER, first_indent=0,
+                              before=2, after=6)
 
         doc.add_paragraph()  # 题后空行
 

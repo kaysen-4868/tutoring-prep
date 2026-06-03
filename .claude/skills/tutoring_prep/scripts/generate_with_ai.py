@@ -22,6 +22,17 @@ tutoring_prep = import_tutoring_prep()
 
 from model_service import GiteeAIModelService, get_call_stats
 
+# 导入数学符号规范化工具
+from math_normalizer import normalize_plan_content
+
+# 导入数学图片服务
+GGB_AVAILABLE = False
+try:
+    from math_image_service import MathImageService
+    GGB_AVAILABLE = True
+except ImportError:
+    pass
+
 # 导入 PPT 生成器
 try:
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "ppt_generator"))
@@ -74,10 +85,42 @@ def generate_teaching_plan_with_ai(
     print(f"[{datetime.now().strftime('%H:%M:%S')}] Content generated successfully")
     print(f"[{datetime.now().strftime('%H:%M:%S')}] Latency: {result['latency_ms']}ms | Tokens: {result['total_tokens']}")
 
+    # ===== Step A: 数学符号书面化 =====
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] Normalizing math notation...")
+    try:
+        plan_content = normalize_plan_content(plan_content)
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Math notation normalization complete")
+    except Exception as e:
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Math normalization warning: {e}")
+
+    # ===== Step B: GeoGebra 配图生成 =====
+    image_map = {}
+    is_math_science = student_info.get('subject', '') in ['数学', '物理', '化学', '生物', '地理']
+    if is_math_science and GGB_AVAILABLE:
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating GeoGebra illustrations...")
+        try:
+            output_dir_images = output_dir if output_dir else os.path.join(
+                os.path.dirname(__file__), '..', '..', '..', '..', '教案'
+            )
+            image_service = MathImageService(api_key=api_key, output_dir=output_dir_images)
+            image_map = image_service.generate_image_for_plan(plan_content, student_info, output_dir_images)
+            if image_map:
+                print(f"[{datetime.now().strftime('%H:%M:%S')}] Generated {len(image_map)} illustrations")
+            else:
+                print(f"[{datetime.now().strftime('%H:%M:%S')}] No illustrations needed")
+        except Exception as e:
+            print(f"[{datetime.now().strftime('%H:%M:%S')}] Illustration generation warning: {e}")
+    else:
+        if not is_math_science:
+            print(f"[{datetime.now().strftime('%H:%M:%S')}] Subject '{student_info.get('subject', '')}' — skipping GeoGebra illustrations")
+        if not GGB_AVAILABLE:
+            print(f"[{datetime.now().strftime('%H:%M:%S')}] GeoGebra not available — skipping illustrations")
+
+    # ===== Step C: 生成 Word 文档 =====
     print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating Word document...")
 
     try:
-        word_file = tutoring_prep.create_teaching_plan(student_info, plan_content, output_dir)
+        word_file = tutoring_prep.create_teaching_plan(student_info, plan_content, output_dir, image_map)
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Word saved: {word_file}")
     except Exception as e:
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Word generation failed: {str(e)}")
@@ -95,11 +138,12 @@ def generate_teaching_plan_with_ai(
             }
         }
 
+    # ===== Step D: 生成 PPT =====
     ppt_file = None
     if generate_ppt and PPT_GENERATOR_AVAILABLE:
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating PPT...")
         try:
-            ppt_file = create_teaching_ppt(student_info, plan_content, output_path=None, api_key=api_key)
+            ppt_file = create_teaching_ppt(student_info, plan_content, output_path=None, api_key=api_key, image_map=image_map)
             print(f"[{datetime.now().strftime('%H:%M:%S')}] PPT saved: {ppt_file}")
         except Exception as e:
             print(f"[{datetime.now().strftime('%H:%M:%S')}] PPT generation failed: {str(e)}")

@@ -583,6 +583,143 @@ class MathImageService:
 
         return results
 
+    def generate_from_ai_illustration_spec(self, illustration: dict, output_path: str) -> str:
+        """
+        根据 AI 生成的 illustration 规格生成配图
+
+        参数:
+            illustration: dict, AI 生成的配图规格
+                - need_image: bool
+                - image_type: str (function_plot | geometry | 3d_surface | chart | none)
+                - description: str (自然语言描述)
+                - function: str | None (精确函数表达式)
+                - x_range: list | None
+                - y_range: list | None
+                - annotations: list | None
+            output_path: str, 输出路径
+
+        返回:
+            str: 成功返回图片路径，失败返回 None
+        """
+        if not illustration or not illustration.get('need_image', False):
+            self._logger.debug("不需要配图，跳过")
+            return None
+
+        if not GGB_AVAILABLE:
+            self._logger.warning("geogebra_api 不可用，无法生成配图")
+            return None
+
+        image_type = illustration.get('image_type', '')
+        description = illustration.get('description', '')
+        function_str = illustration.get('function', '')
+
+        # 文科内容跳过
+        if image_type == 'none' or not image_type:
+            return None
+
+        try:
+            if image_type == 'function_plot' and function_str:
+                self._logger.info(f"使用精确函数表达式生成配图: {function_str}")
+                result = generate_math_image(
+                    text=f"画出 {function_str} 的图像",
+                    output_path=output_path,
+                    api_key=self.api_key,
+                    width=self.width,
+                    height=self.height,
+                    title=function_str,
+                )
+                if result.get('success'):
+                    return result.get('output_path')
+
+            if description:
+                self._logger.info(f"使用自然语言描述生成配图: {description[:50]}...")
+                if image_type == '3d_surface':
+                    result = generate_3d_math_image(
+                        text=description,
+                        output_path=output_path,
+                        width=self.width,
+                        height=self.height,
+                        title=description[:30],
+                    )
+                else:
+                    result = generate_math_image(
+                        text=description,
+                        output_path=output_path,
+                        api_key=self.api_key,
+                        width=self.width,
+                        height=self.height,
+                        title=description[:30],
+                    )
+                if result.get('success'):
+                    return result.get('output_path')
+
+            self._logger.warning(f"配图生成失败: 无法处理 illustration 规格")
+            return None
+
+        except Exception as e:
+            self._logger.warning(f"配图生成异常: {e}")
+            return None
+
+    def generate_image_for_plan(self, plan_content: dict, student_info: dict, output_dir: str) -> dict:
+        """
+        批量遍历教案，为所有需要配图的知识点和例题生成配图
+
+        参数:
+            plan_content: dict, 教案内容（AI 生成，含 illustration 字段）
+            student_info: dict, 学生信息
+            output_dir: str, 输出目录
+
+        返回:
+            dict: image_map, {key: 图片路径}
+                 key 格式: 'kp_0', 'kp_1', ... 和 'ex_0', 'ex_1', ...
+        """
+        image_map = {}
+        student_name = student_info.get('name', '未知')
+        topic = student_info.get('topic', '教案')
+
+        os.makedirs(output_dir, exist_ok=True)
+
+        # 1. 遍历知识点
+        knowledge_points = plan_content.get('knowledge_points', [])
+        for i, kp in enumerate(knowledge_points):
+            illustration = kp.get('illustration', {})
+            if illustration.get('need_image', False):
+                kp_name = kp.get('名称', f"知识点{i+1}")
+                filename = f"{student_name}_{topic}_kp_{i+1}.png"
+                output_path = os.path.join(output_dir, filename)
+
+                self._logger.info(f"生成知识点配图 [{i+1}/{len(knowledge_points)}]: {kp_name}")
+                img_path = self.generate_from_ai_illustration_spec(illustration, output_path)
+                if img_path:
+                    image_map[f'kp_{i}'] = img_path
+                    self._logger.info(f"  配图生成成功: {img_path}")
+                else:
+                    self._logger.info(f"  知识点 {kp_name} 跳过配图")
+            else:
+                self._logger.debug(f"知识点 [{i+1}] 不需要配图")
+
+        # 2. 遍历例题
+        examples = plan_content.get('examples', [])
+        for i, ex in enumerate(examples):
+            illustration = ex.get('illustration', {})
+            if illustration.get('need_image', False):
+                ex_title = ex.get('题', f"例题{i+1}")[:20]
+                filename = f"{student_name}_{topic}_ex_{i+1}.png"
+                output_path = os.path.join(output_dir, filename)
+
+                self._logger.info(f"生成例题配图 [{i+1}/{len(examples)}]: {ex_title}")
+                img_path = self.generate_from_ai_illustration_spec(illustration, output_path)
+                if img_path:
+                    image_map[f'ex_{i}'] = img_path
+                    self._logger.info(f"  配图生成成功: {img_path}")
+                else:
+                    self._logger.info(f"  例题 {ex_title} 跳过配图")
+            else:
+                self._logger.debug(f"例题 [{i+1}] 不需要配图")
+
+        self._logger.info(f"配图生成完成: 共生成 {len(image_map)} 张配图")
+        return image_map
+
     def get_service_info(self) -> dict:
         """获取服务信息"""
         return {

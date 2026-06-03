@@ -52,7 +52,7 @@ class GiteeAIModelService:
         start_datetime = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
 
         try:
-            response = requests.post(url, headers=headers, json=payload, timeout=120)
+            response = requests.post(url, headers=headers, json=payload, timeout=300)
             response.raise_for_status()
             result = response.json()
 
@@ -92,7 +92,7 @@ class GiteeAIModelService:
             }
 
         except requests.exceptions.Timeout:
-            return self._error_result("请求超时（超过120秒）", start_datetime)
+            return self._error_result("请求超时（超过300秒）", start_datetime)
         except requests.exceptions.RequestException as e:
             return self._error_result(f"请求错误: {str(e)}", start_datetime)
         except (KeyError, IndexError, json.JSONDecodeError) as e:
@@ -319,6 +319,8 @@ class GiteeAIModelService:
 - 课时长：{student_info.get('duration', 60)}分钟
 - 日期：{student_info.get('date', datetime.now().strftime('%Y-%m-%d'))}
 
+配图规则：数学/物理/化学等理科知识点必须配图（need_image: true, image_type 选择 function_plot/geometry/3d_surface），语文/英语等文科知识点不需要配图（need_image: false, image_type: "none"）。description 字段用自然语言描述配图内容供绘图引擎解析，function 字段提供精确函数表达式。
+
 请以JSON格式返回教案内容，包含以下字段：
 {{
     "teaching_objectives": {{
@@ -332,10 +334,42 @@ class GiteeAIModelService:
         {{"环节": "环节名", "时长": 数字, "要点": "内容要点"}}
     ],
     "knowledge_points": [
-        {{"名称": "知识点名", "定义": "定义", "解释": "通俗解释", "考法": "常见考法", "易错": "易错提示"}}
+        {{
+            "名称": "知识点名",
+            "定义": "定义",
+            "解释": "通俗解释",
+            "考法": "常见考法",
+            "易错": "易错提示",
+            "illustration": {{
+                "need_image": true,
+                "image_type": "function_plot | geometry | 3d_surface | chart | none",
+                "description": "用自然语言描述配图内容",
+                "function": "精确数学表达式（如 y=x^2）",
+                "x_range": [-5, 5],
+                "y_range": [-5, 5],
+                "annotations": [
+                    {{"type": "point", "pos": [0, 0], "label": "顶点"}},
+                    {{"type": "line", "from": [0, -5], "to": [0, 5], "label": "对称轴", "style": "dashed"}}
+                ]
+            }}
+        }}
     ],
     "examples": [
-        {{"题": "题目", "考点": "考点分析", "解析": "完整解析", "点拨": "点拨语", "变式": "变式拓展"}}
+        {{
+            "题": "题目",
+            "考点": "考点分析",
+            "解析": "完整解析",
+            "点拨": "点拨语",
+            "变式": "变式拓展",
+            "illustration": {{
+                "need_image": true,
+                "image_type": "function_plot | geometry | 3d_surface | chart | none",
+                "description": "用自然语言描述配图内容",
+                "function": "精确数学表达式（如 y=x^2）",
+                "x_range": [-5, 5],
+                "y_range": [-5, 5]
+            }}
+        }}
     ],
     "exercises": [
         {{"题": "题目", "答案": "答案", "解析": "简析"}}
