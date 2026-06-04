@@ -166,7 +166,7 @@ description: >
 - **自动创建**：`教案` 文件夹不存在时程序会自动创建
 
 # Word 教案文件规范
-> **模板文件**：`templete.txt`
+> **模板文件**：`.claude/skills/tutoring_prep/templete.txt`
 
 ## 排版规范
 - 纸张：A4，纵向
@@ -271,11 +271,14 @@ result = generate_3d_math_image(
 - `math_image_service.py` 提供安全封装，推荐在实际调用时使用
 
 # 代码参考
-- **MiniMax 文本模型**：`model_service.py` 的 `GiteeAIModelService` 类
-- **MiniMax 图像模型**：`GiteeAIModelService.generate_image()` 方法
+- **MiniMax 文本模型**：`model_service.py` 的 `GiteeAIModelService.generate_teaching_plan()` 方法
+- **MiniMax 图像模型**：`model_service.py` 的 `GiteeAIModelService.generate_image()` 方法
 - **Word 文档生成**：`app.py` 的 `create_teaching_plan()` 函数
 - **PPT 生成**：`ppt_generator/ppt_generator.py` 的 `create_teaching_ppt()` 函数
-- **调用日志**：`model_service.py` 的 `_save_call_log()` 写入 `call_logs/` 目录
+- **数学图片生成**：`math_image_service.py` 的 `MathImageService` 类（调用 `geogebra_generator/geogebra_api.py`）
+- **参数验证**：`validators.py` 的 `ExpressionValidator` 和 `PathValidator`（数学图片服务安全依赖）
+- **调用日志**：`model_service.py` 的 `_save_call_log()` 写入 `scripts/call_logs/` 目录
+- **生成报告**：`generate_with_ai.py` 的 `save_generation_report()` 写入 `scripts/generation_reports/` 目录
 
 # 注意事项
 - 在未得到用户明确确认前，不要直接生成文件
