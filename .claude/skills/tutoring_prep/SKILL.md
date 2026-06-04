@@ -209,6 +209,67 @@ description: >
 pip install python-docx python-pptx Pillow requests python-dotenv
 ```
 
+# 数学图片生成
+
+## 概述
+
+GeoGebra 数学图片生成模块（`geogebra_generator/`）将自然语言描述转换为数学图片，支持 2D 函数图像、几何图形、以及 3D 曲面和立体几何。
+
+## 核心组件
+
+| 文件 | 作用 |
+|------|------|
+| `geogebra_api.py` | 核心引擎：自然语言 → 数学图片 |
+| `math_image_service.py` | 安全封装层，提供统一调用入口 |
+| `数学图片生成经验.md` | 避坑指南（生成前必读） |
+
+## 使用方式
+
+### 2D 图片（函数图像、几何图形）
+
+```python
+from geogebra_api import generate_math_image, ggb
+
+# 方式1：完整函数
+result = generate_math_image("画出 y=x^2 在[-5,5]上的图像", "output.png")
+
+# 方式2：快捷别名
+result = ggb("画一个直角三角形，点A(0,0)，点B(4,0)，点C(0,3)", "output.png")
+```
+
+### 3D 图片（曲面、立体几何）
+
+```python
+from geogebra_api import generate_3d_math_image, ggb3d
+
+result = generate_3d_math_image(
+    text="z = x^2 + y^2 抛物面",
+    output_path="paraboloid.png",
+    elev=25,
+    azim=-60
+)
+```
+
+## 解析方式
+
+| 方式 | 说明 | 是否需要 API Key |
+|------|------|-----------------|
+| AI解析 | 调用 Gitee.AI 理解自然语言（推荐） | 需要 |
+| 规则解析 | 正则表达式内置解析 | 不需要 |
+
+## 生成规范
+
+- **试题配图**：`show_axes=False, show_grid=False`，图片中仅含图形元素，不含题目文字
+- **函数图像**：显示坐标轴和刻度，标注关键点坐标
+- **几何图形**：标注顶点字母标签、边长、角度等已知条件
+- **3D 立体**：支持立方体、球体、圆柱、圆锥、线框立方体等
+
+## 注意事项
+
+- `print()` 输出禁止使用 emoji（Windows GBK 编码限制），请用 `[PASS]`/`[FAIL]` 代替
+- 每次生成前应阅读 `数学图片生成经验.md`，遵循其中的规范和决策指南
+- `math_image_service.py` 提供安全封装，推荐在实际调用时使用
+
 # 代码参考
 - **MiniMax 文本模型**：`model_service.py` 的 `GiteeAIModelService` 类
 - **MiniMax 图像模型**：`GiteeAIModelService.generate_image()` 方法

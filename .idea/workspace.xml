@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="ae835577-0f51-4dfe-ba2c-362f5a89af25" name="更改" comment="版本1.1.0">
+    <list default="true" id="ae835577-0f51-4dfe-ba2c-362f5a89af25" name="更改" comment="数学生图集成">
+      <change beforePath="$PROJECT_DIR$/.claude/skills/tutoring_prep/SKILL.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/SKILL.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/demo.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/geogebra_generator/demo.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/geogebra_api.py" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/geogebra_generator/geogebra_api.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/数学图片生成经验.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/skills/tutoring_prep/scripts/geogebra_generator/数学图片生成经验.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -128,7 +126,15 @@
       <option name="project" value="LOCAL" />
       <updated>1779944265096</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="数学生图集成">
+      <option name="closed" value="true" />
+      <created>1780029732885</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1780029732885</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -162,7 +168,8 @@
     <MESSAGE value="完善项目结构" />
     <MESSAGE value="版本1.0.0" />
     <MESSAGE value="版本1.1.0" />
-    <option name="LAST_COMMIT_MESSAGE" value="版本1.1.0" />
+    <MESSAGE value="数学生图集成" />
+    <option name="LAST_COMMIT_MESSAGE" value="数学生图集成" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
