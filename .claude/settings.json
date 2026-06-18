@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Edit(/.claude/skills/tutoring_prep/**)",
+      "Edit(/.claude/skills/math_image/**)"
+    ]
+  }
+}

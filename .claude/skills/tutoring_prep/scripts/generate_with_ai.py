@@ -225,7 +225,7 @@ if __name__ == "__main__":
         "date": datetime.now().strftime("%Y-%m-%d"),
     }
 
-    # 从环境变量��载 API Key
+    # 从环境变量加载 API Key
     from dotenv import load_dotenv
     import os
     load_dotenv()
