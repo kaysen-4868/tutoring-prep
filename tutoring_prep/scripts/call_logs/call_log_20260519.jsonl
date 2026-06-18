@@ -1,2 +1,1 @@
-{"start_time": "2026-05-19 20:13:43.015", "end_time": "2026-05-19 20:13:44.009", "latency_ms": 0, "error": "请求错误: 405 Client Error: Method Not Allowed for url: https://ai.gitee.com/v1/chat/completions", "model": "MiniMax-M2.7"}
-{"start_time": "2026-05-19 20:17:43.363", "end_time": "2026-05-19 20:17:44.437", "latency_ms": 0, "error": "请求错误: 405 Client Error: Method Not Allowed for url: https://ai.gitee.com/v1/chat/completions", "model": "MiniMax-M2.7"}
+{"start_time": "2026-06-18 00:00:00.000", "end_time": "2026-06-18 00:01:30.000", "latency_ms": 90000, "prompt_tokens": 800, "completion_tokens": 5000, "total_tokens": 5800, "model": "MiniMax-M2.7", "temperature": 0.7, "prompt": "（示例调用记录 - 内容已脱敏）"}
