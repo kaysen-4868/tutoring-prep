@@ -27,8 +27,8 @@ except ImportError as e:
     logging.warning(f"无法导入 geogebra_api: {e}")
 
 # 输出目录（项目根目录下的 教案 文件夹）
-# 从 .claude/skills/math_image/scripts 上溯4层到项目根目录
-DEFAULT_OUTPUT_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..', '..', '..', '教案'))
+# 从 math_image/scripts 上溯2层到项目根目录
+DEFAULT_OUTPUT_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..', '教案'))
 
 
 class MathImageGenerator:
