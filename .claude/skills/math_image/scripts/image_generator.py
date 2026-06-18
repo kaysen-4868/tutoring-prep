@@ -12,7 +12,7 @@ from typing import Optional, Tuple
 # 设置路径
 SCRIPT_DIR = os.path.dirname(__file__)
 SKILL_DIR = os.path.dirname(SCRIPT_DIR)
-GEGEBRA_DIR = os.path.join(SKILL_DIR, '..', 'tutoring_prep', 'scripts', 'geogebra_generator')
+GEGEBRA_DIR = os.path.join(SCRIPT_DIR, 'geogebra_generator')
 
 # 添加 GeoGebra 路径
 sys.path.insert(0, GEGEBRA_DIR)

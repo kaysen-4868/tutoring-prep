@@ -18,7 +18,7 @@ from typing import Optional, Dict, Any, Tuple
 # 尝试导入 geogebra_api（保持独立，不修改原文件）
 GGB_AVAILABLE = False
 try:
-    sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'geogebra_generator'))
+    sys.path.insert(0, os.path.dirname(__file__))
     from geogebra_api import (
         generate_math_image,
         generate_3d_math_image,
