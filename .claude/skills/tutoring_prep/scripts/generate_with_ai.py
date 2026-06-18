@@ -25,14 +25,6 @@ from model_service import GiteeAIModelService, get_call_stats
 # 导入数学符号规范化工具
 from math_normalizer import normalize_plan_content
 
-# 导入数学图片服务
-GGB_AVAILABLE = False
-try:
-    from math_image_service import MathImageService
-    GGB_AVAILABLE = True
-except ImportError:
-    pass
-
 # 导入 PPT 生成器
 try:
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "ppt_generator"))
@@ -93,32 +85,16 @@ def generate_teaching_plan_with_ai(
     except Exception as e:
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Math normalization warning: {e}")
 
-    # ===== Step B: GeoGebra 配图生成 =====
-    image_map = {}
+    # ===== Step B: 提示配图分离（仅数学/理科科目）=====
     is_math_science = student_info.get('subject', '') in ['数学', '物理', '化学', '生物', '地理']
-    if is_math_science and GGB_AVAILABLE:
-        print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating GeoGebra illustrations...")
-        try:
-            output_dir_images = output_dir if output_dir else os.path.join(
-                os.path.dirname(__file__), '..', '..', '..', '..', '教案'
-            )
-            image_service = MathImageService(api_key=api_key, output_dir=output_dir_images)
-            image_map = image_service.generate_image_for_plan(plan_content, student_info, output_dir_images)
-            if image_map:
-                print(f"[{datetime.now().strftime('%H:%M:%S')}] Generated {len(image_map)} illustrations")
-            else:
-                print(f"[{datetime.now().strftime('%H:%M:%S')}] No illustrations needed")
-        except Exception as e:
-            print(f"[{datetime.now().strftime('%H:%M:%S')}] Illustration generation warning: {e}")
-    else:
-        if not is_math_science:
-            print(f"[{datetime.now().strftime('%H:%M:%S')}] Subject '{student_info.get('subject', '')}' — skipping GeoGebra illustrations")
-        if not GGB_AVAILABLE:
-            print(f"[{datetime.now().strftime('%H:%M:%S')}] GeoGebra not available — skipping illustrations")
+    if is_math_science:
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Note: Math/Science lesson plan generated")
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] For images, use math_image skill and paste problems manually")
 
     # ===== Step C: 生成 Word 文档 =====
     print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating Word document...")
 
+    image_map = {}
     try:
         word_file = tutoring_prep.create_teaching_plan(student_info, plan_content, output_dir, image_map)
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Word saved: {word_file}")
@@ -249,7 +225,7 @@ if __name__ == "__main__":
         "date": datetime.now().strftime("%Y-%m-%d"),
     }
 
-    # 从环境变量加载 API Key
+    # 从环境变量��载 API Key
     from dotenv import load_dotenv
     import os
     load_dotenv()
