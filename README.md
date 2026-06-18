@@ -1,5 +1,13 @@
 # tutoring-prep
 
+<div align="center">
+
+![Python](https://img.shields.io/badge/Python-3.10+-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-purple)
+
+</div>
+
 AI 家教备课助手 | AI Tutoring Lesson Plan Generator
 
 ## 项目简介
@@ -47,24 +55,24 @@ call_logs/          math_normalizer    教案文件
 ## 项目结构
 
 ```
-.claude/skills/tutoring_prep/
+tutoring_prep/
 ├── SKILL.md              # 技能定义（触发词：我要备课）
 ├── templete.txt          # Word 文档排版规范
 └── scripts/
-    ├── generate_with_ai.py    # 主程序入口
-    ├── app.py                 # Word 教案生成器
-    ├── math_normalizer.py     # 数学符号书面化工具
-    ├── model_service.py       # Gitee.AI API 封装
+    ├── generate_with_ai.py   # 主程序入口
+    ├── app.py                # Word 教案生成器
+    ├── math_normalizer.py    # 数学符号书面化工具
+    ├── model_service.py      # Gitee.AI API 封装
     ├── ppt_generator/
     │   ├── __init__.py
-    │   ├── ppt_generator.py   # PPT 生成器
+    │   ├── ppt_generator.py  # PPT 生成器
     │   └── README.md
     ├── call_logs/             # API 调用日志 (JSONL)
     └── memory/
         ├── students.json      # 学生信息索引
         └── learning_plans.json # 长期学习计划
 
-.claude/skills/math_image/     # 独立配图生成技能
+math_image/                  # 独立配图生成技能
 ├── SKILL.md
 └── scripts/
     ├── image_generator.py     # 图片生成器入口
@@ -96,7 +104,7 @@ GITEE_AI_API_KEY=你的API密钥
 ### 2. 运行主程序
 
 ```bash
-python .claude/skills/tutoring_prep/scripts/generate_with_ai.py
+python tutoring_prep/scripts/generate_with_ai.py
 ```
 
 ### 3. 或通过 Skill 触发

@@ -74,14 +74,14 @@ call_logs/               │                  │
 ## 项目文件位置
 
 ```
-.claude/skills/tutoring_prep/
+tutoring_prep/
 ├── SKILL.md              # 技能定义（触发词：我要备课）
 ├── templete.txt          # Word 文档排版规范
 └── scripts/
     ├── generate_with_ai.py   # 主程序入口
     ├── app.py                # Word 教案生成器
-    ├── math_normalizer.py      # 数学符号书面化工具
-    ├── math_image_service.py   # 数学图片安全服务（GeoGebra 封装）
+    ├── math_normalizer.py    # 数学符号书面化工具
+    ├── math_image_service.py # 数学图片安全服务（GeoGebra 封装）
     ├── model_service.py      # Gitee.AI API 封装
     ├── ppt_generator/
     │   ├── __init__.py
@@ -97,7 +97,7 @@ call_logs/               │                  │
 
 ```bash
 # 主程序（直接生成示例教案）
-python .claude/skills/tutoring_prep/scripts/generate_with_ai.py
+python tutoring_prep/scripts/generate_with_ai.py
 
 # 或通过 skill 触发：用户说"我要备课"激活 tutoring_prep skill
 ```

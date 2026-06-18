@@ -168,7 +168,7 @@ description: >
 - **自动创建**：`教案` 文件夹不存在时程序会自动创建
 
 # Word 教案文件规范
-> **模板文件**：`.claude/skills/tutoring_prep/templete.txt`
+> **模板文件**：`tutoring_prep/templete.txt`
 
 ## 排版规范
 - 纸张：A4，纵向
