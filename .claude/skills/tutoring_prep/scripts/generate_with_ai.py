@@ -25,6 +25,12 @@ from model_service import GiteeAIModelService, get_call_stats
 # 导入数学符号规范化工具
 from math_normalizer import normalize_plan_content
 
+# 导入数学符号书面化工具用于配图需求提取
+try:
+    from math_normalizer import latex_to_unicode
+except ImportError:
+    def latex_to_unicode(text): return text
+
 # 导入 PPT 生成器
 try:
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "ppt_generator"))
@@ -32,6 +38,90 @@ try:
     PPT_GENERATOR_AVAILABLE = True
 except Exception:
     PPT_GENERATOR_AVAILABLE = False
+
+
+def extract_image_requirements(plan_content: dict, student_info: dict) -> dict:
+    """
+    从教案内容中提取需要配图的知识点和例题
+
+    Args:
+        plan_content: 教案内容字典
+        student_info: 学生信息字典
+
+    Returns:
+        dict: 包含提取的配图需求
+    """
+    image_requirements = {
+        "student_info": student_info,
+        "knowledge_points_needing_images": [],
+        "examples_needing_images": [],
+        "total_kp_with_image": 0,
+        "total_ex_with_image": 0,
+    }
+
+    # 提取需要配图的知识点
+    for i, kp in enumerate(plan_content.get('knowledge_points', [])):
+        ill = kp.get('illustration', {})
+        if ill.get('need_image', False):
+            image_req = {
+                "index": i + 1,
+                "name": latex_to_unicode(kp.get('名称', '')),
+                "image_type": ill.get('image_type', 'none'),
+                "description": ill.get('description', ''),
+                "function": ill.get('function', ''),
+                "x_range": ill.get('x_range', [-5, 5]),
+                "y_range": ill.get('y_range', [-5, 5]),
+                "annotations": ill.get('annotations', []),
+            }
+            image_requirements["knowledge_points_needing_images"].append(image_req)
+
+    # 提取需要配图的例题
+    for i, ex in enumerate(plan_content.get('examples', [])):
+        ill = ex.get('illustration', {})
+        if ill.get('need_image', False):
+            image_req = {
+                "index": i + 1,
+                "question": latex_to_unicode(ex.get('题', '')),
+                "image_type": ill.get('image_type', 'none'),
+                "description": ill.get('description', ''),
+                "function": ill.get('function', ''),
+                "x_range": ill.get('x_range', [-5, 5]),
+                "y_range": ill.get('y_range', [-5, 5]),
+            }
+            image_requirements["examples_needing_images"].append(image_req)
+
+    image_requirements["total_kp_with_image"] = len(image_requirements["knowledge_points_needing_images"])
+    image_requirements["total_ex_with_image"] = len(image_requirements["examples_needing_images"])
+
+    return image_requirements
+
+
+def save_image_requirements(image_requirements: dict, output_dir: str = None) -> str:
+    """
+    将配图需求保存到教案文件夹的 JSON 文件中
+
+    Args:
+        image_requirements: 配图需求字典
+        output_dir: 输出目录
+
+    Returns:
+        str: 保存的文件路径
+    """
+    if output_dir is None:
+        output_dir = os.path.abspath(os.path.join(
+            os.path.dirname(__file__), '..', '..', '..', '..', '教案'
+        ))
+
+    student_name = image_requirements["student_info"]['name']
+    topic = image_requirements["student_info"]['topic']
+
+    os.makedirs(output_dir, exist_ok=True)
+
+    filename = os.path.join(output_dir, f"{student_name}_{topic}_配图需求.json")
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(image_requirements, f, ensure_ascii=False, indent=2)
+
+    return filename
 
 
 def generate_teaching_plan_with_ai(
@@ -85,11 +175,15 @@ def generate_teaching_plan_with_ai(
     except Exception as e:
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Math normalization warning: {e}")
 
-    # ===== Step B: 提示配图分离（仅数学/理科科目）=====
-    is_math_science = student_info.get('subject', '') in ['数学', '物理', '化学', '生物', '地理']
-    if is_math_science:
-        print(f"[{datetime.now().strftime('%H:%M:%S')}] Note: Math/Science lesson plan generated")
-        print(f"[{datetime.now().strftime('%H:%M:%S')}] For images, use math_image skill and paste problems manually")
+    # ===== Step B: 提取配图需求并保存 =====
+    image_requirements = extract_image_requirements(plan_content, student_info)
+    kp_count = image_requirements["total_kp_with_image"]
+    ex_count = image_requirements["total_ex_with_image"]
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] Image requirements: {kp_count} knowledge points, {ex_count} examples need images")
+
+    if kp_count > 0 or ex_count > 0:
+        image_req_file = save_image_requirements(image_requirements, output_dir)
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Image requirements saved: {image_req_file}")
 
     # ===== Step C: 生成 Word 文档 =====
     print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating Word document...")
