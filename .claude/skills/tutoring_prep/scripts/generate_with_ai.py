@@ -329,20 +329,129 @@ def batch_generate(api_key: str, student_list: list, model: str = "MiniMax-M2.7"
     return results
 
 
-if __name__ == "__main__":
-    student_info = {
-        "name": "小明",
-        "subject": "英语",
-        "grade": "六年级",
-        "topic": "定语从句",
-        "textbook": "人教版",
-        "school_type": "普通",
-        "exam_type": "单元测",
-        "weak_points": "关系代词选用规律",
-        "duration": 60,
-        "date": datetime.now().strftime("%Y-%m-%d"),
-    }
+def interactive_input_student_info():
+    """
+    交互式收集学生信息
+    逐步引导，每次1-2个问题
+    """
+    print("\n" + "=" * 50)
+    print("AI 教案生成器 - 学生信息录入")
+    print("=" * 50)
 
+    student_info = {}
+    student_info["date"] = datetime.now().strftime("%Y-%m-%d")
+
+    # 1. 学生姓名
+    name = input("请输入学生姓名：").strip()
+    while not name:
+        print("姓名不能为空，请重新输入")
+        name = input("请输入学生姓名：").strip()
+    student_info["name"] = name
+
+    # 2. 年级
+    grade = input("请输入年级（如：高三、初二、七年级）：").strip()
+    while not grade:
+        print("年级不能为空，请重新输入")
+        grade = input("请输入年级：").strip()
+    student_info["grade"] = grade
+
+    # 3. 科目
+    subject = input("请输入科目（如：数学、英语、物理）：").strip()
+    while not subject:
+        print("科目不能为空，请重新输入")
+        subject = input("请输入科目：").strip()
+    student_info["subject"] = subject
+
+    # 4. 教材版本（可选）
+    textbook = input("请输入教材版本（如：人教版、北师大版，不输入则跳过）：").strip()
+    student_info["textbook"] = textbook if textbook else ""
+
+    # 5. 本次课题
+    topic = input("请输入本次备课课题：").strip()
+    while not topic:
+        print("课题不能为空，请重新输入")
+        topic = input("请输入本次备课课题：").strip()
+    student_info["topic"] = topic
+
+    # 6. 学校类型（可选）
+    school_type = input("请输入学校类型（普通/重点/国际，不输入则默认普通）：").strip()
+    student_info["school_type"] = school_type if school_type else "普通"
+
+    # 7. 考试类型（可选）
+    exam_type = input("请输入近期考试类型（单元测/期中/期末/中考/高考，不输入则无）：").strip()
+    student_info["exam_type"] = exam_type if exam_type else "无"
+
+    # 8. 薄弱点（可选）
+    weak_points = input("请输入学生主要薄弱点（不输入则跳过）：").strip()
+    student_info["weak_points"] = weak_points if weak_points else ""
+
+    # 9. 学习风格（可选）
+    learning_style = input("请输入学习风格（视觉型/听觉型/动手型，不输入则默认视觉型）：").strip()
+    student_info["learning_style"] = learning_style if learning_style else "视觉型"
+
+    # 10. 教学风格（可选）
+    teaching_style = input("请输入教学风格倾向（幽默型/严谨型/鼓励型，不输入则默认鼓励型）：").strip()
+    student_info["teaching_style"] = teaching_style if teaching_style else "鼓励型"
+
+    # 11. 课时长（可选）
+    duration_input = input("请输入课时长（分钟，默认60分钟，不��入则默认60）：").strip()
+    try:
+        student_info["duration"] = int(duration_input) if duration_input else 60
+    except ValueError:
+        student_info["duration"] = 60
+
+    return student_info
+
+
+def parse_cli_args():
+    """
+    解析命令行参数
+    支持格式：python generate_with_ai.py --name 小明 --grade 高三 --subject 数学 --topic 椭圆
+    """
+    import argparse
+    parser = argparse.ArgumentParser(description="AI 教案生成器")
+    parser.add_argument("--name", "-n", help="学生姓名")
+    parser.add_argument("--grade", "-g", help="年级")
+    parser.add_argument("--subject", "-s", help="科目")
+    parser.add_argument("--topic", "-t", help="本次备课课题")
+    parser.add_argument("--textbook", help="教材版本（可选）")
+    parser.add_argument("--school-type", help="学校类型（可选）")
+    parser.add_argument("--exam-type", help="考试类型（可选）")
+    parser.add_argument("--weak-points", help="主要薄弱点（可选）")
+    parser.add_argument("--learning-style", help="学习风格（可选）")
+    parser.add_argument("--teaching-style", help="教学风格（可选）")
+    parser.add_argument("--duration", "-d", type=int, help="课时长（分钟，默认60）")
+
+    args = parser.parse_args()
+
+    # 检查是否提供了必要的命令行参数
+    if args.name and args.grade and args.subject and args.topic:
+        student_info = {
+            "name": args.name,
+            "grade": args.grade,
+            "subject": args.subject,
+            "topic": args.topic,
+            "date": datetime.now().strftime("%Y-%m-%d"),
+        }
+        if args.textbook:
+            student_info["textbook"] = args.textbook
+        if args.school_type:
+            student_info["school_type"] = args.school_type
+        if args.exam_type:
+            student_info["exam_type"] = args.exam_type
+        if args.weak_points:
+            student_info["weak_points"] = args.weak_points
+        if args.learning_style:
+            student_info["learning_style"] = args.learning_style
+        if args.teaching_style:
+            student_info["teaching_style"] = args.teaching_style
+        if args.duration:
+            student_info["duration"] = args.duration
+        return student_info, "cli"
+    return None, None
+
+
+if __name__ == "__main__":
     # 从环境变量加载 API Key
     from dotenv import load_dotenv
     import os
@@ -351,7 +460,21 @@ if __name__ == "__main__":
     if not api_key:
         print("错误：请设置 GITEE_AI_API_KEY 环境变量，或在 .env 文件中配置")
         exit(1)
-    print("AI Lesson Plan Generator Test")
+
+    # 尝试解析命令行参数
+    student_info, input_mode = parse_cli_args()
+
+    # 如果没有命令行参数，交互式输入
+    if not student_info:
+        student_info = interactive_input_student_info()
+        input_mode = "interactive"
+
+    print("\n" + "=" * 50)
+    print("开始生成教案")
+    print("=" * 50)
+    print(f"学生：{student_info['name']} | {student_info['grade']} | {student_info['subject']}")
+    print(f"课题：{student_info['topic']}")
+    print(f"课时：{student_info.get('duration', 60)}分钟")
     print("=" * 50)
 
     result = generate_teaching_plan_with_ai(api_key, student_info, model="MiniMax-M2.7")
@@ -360,6 +483,7 @@ if __name__ == "__main__":
         print("\n" + "=" * 50)
         print("Generation SUCCESS!")
         print(f"Word file: {result['word_file']}")
+        print(f"PPT file: {result['ppt_file']}")
         print(f"Latency: {result['performance']['latency_ms']}ms, Tokens: {result['performance']['total_tokens']}")
         save_generation_report(result)
     else:
