@@ -52,41 +52,37 @@ def extract_image_requirements(plan_content: dict, student_info: dict) -> dict:
         dict: 包含提取的配图需求
     """
     image_requirements = {
-        "student_info": student_info,
+        "student_info": {
+            "name": student_info.get("name", ""),
+            "subject": student_info.get("subject", ""),
+            "grade": student_info.get("grade", ""),
+            "topic": student_info.get("topic", ""),
+        },
         "knowledge_points_needing_images": [],
         "examples_needing_images": [],
         "total_kp_with_image": 0,
         "total_ex_with_image": 0,
     }
 
-    # 提取需要配图的知识点
+    # 提取需要配图的知识点（只保留名称和描述）
     for i, kp in enumerate(plan_content.get('knowledge_points', [])):
         ill = kp.get('illustration', {})
         if ill.get('need_image', False):
             image_req = {
                 "index": i + 1,
                 "name": latex_to_unicode(kp.get('名称', '')),
-                "image_type": ill.get('image_type', 'none'),
                 "description": ill.get('description', ''),
-                "function": ill.get('function', ''),
-                "x_range": ill.get('x_range', [-5, 5]),
-                "y_range": ill.get('y_range', [-5, 5]),
-                "annotations": ill.get('annotations', []),
             }
             image_requirements["knowledge_points_needing_images"].append(image_req)
 
-    # 提取需要配图的例题
+    # 提取需要配图的例题（只保留题目和描述）
     for i, ex in enumerate(plan_content.get('examples', [])):
         ill = ex.get('illustration', {})
         if ill.get('need_image', False):
             image_req = {
                 "index": i + 1,
                 "question": latex_to_unicode(ex.get('题', '')),
-                "image_type": ill.get('image_type', 'none'),
                 "description": ill.get('description', ''),
-                "function": ill.get('function', ''),
-                "x_range": ill.get('x_range', [-5, 5]),
-                "y_range": ill.get('y_range', [-5, 5]),
             }
             image_requirements["examples_needing_images"].append(image_req)
 
@@ -112,14 +108,42 @@ def save_image_requirements(image_requirements: dict, output_dir: str = None) ->
             os.path.dirname(__file__), '..', '..', '..', '..', '教案'
         ))
 
-    student_name = image_requirements["student_info"]['name']
-    topic = image_requirements["student_info"]['topic']
+    student_info = image_requirements["student_info"]
+    student_name = student_info['name']
+    topic = student_info['topic']
 
     os.makedirs(output_dir, exist_ok=True)
 
+    # 构建新的格式化输出
+    output_data = {
+        "student_info": student_info,
+        "配图需求": []
+    }
+
+    # 添加知识点配图需求
+    for kp in image_requirements.get("knowledge_points_needing_images", []):
+        output_data["配图需求"].append({
+            "类型": "知识点配图",
+            "名称": kp["name"],
+            "配图描述": kp["description"]
+        })
+
+    # 添加例题配图需求
+    for ex in image_requirements.get("examples_needing_images", []):
+        output_data["配图需求"].append({
+            "类型": "例题配图",
+            "题目": ex["question"],
+            "配图描述": ex["description"]
+        })
+
+    output_data["总计"] = {
+        "知识点配图": len(image_requirements.get("knowledge_points_needing_images", [])),
+        "例题配图": len(image_requirements.get("examples_needing_images", []))
+    }
+
     filename = os.path.join(output_dir, f"{student_name}_{topic}_配图需求.json")
     with open(filename, "w", encoding="utf-8") as f:
-        json.dump(image_requirements, f, ensure_ascii=False, indent=2)
+        json.dump(output_data, f, ensure_ascii=False, indent=2)
 
     return filename
 
