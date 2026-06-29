@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-06-29 18:56:31",
+  "success": true,
+  "student_info": {
+    "name": "小红",
+    "grade": "高三",
+    "subject": "数学",
+    "topic": "椭圆",
+    "date": "2026-06-29",
+    "textbook": "人教A版",
+    "school_type": "普通",
+    "exam_type": "高考",
+    "learning_style": "动手型",
+    "teaching_style": "严谨型",
+    "duration": 60
+  },
+  "word_file": "C:\\Users\\Administrator\\Desktop\\教案\\小红_椭圆_教案.docx",
+  "ppt_file": "C:\\Users\\Administrator\\Desktop\\备课.skill\\tutoring_prep\\scripts\\教案\\小红_椭圆_教案.pptx",
+  "performance": {
+    "latency_ms": 140665.23,
+    "total_tokens": 7184,
+    "model": "MiniMax-M2.7"
+  }
+}

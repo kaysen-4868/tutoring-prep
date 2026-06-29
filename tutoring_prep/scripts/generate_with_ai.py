@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 AI Lesson Plan Generator
-Calls Gitee.AI minimax_2.7 model to generate lesson plans and app.py to create Word documents
+两种运行模式：
+1. Gitee.AI API 模式 - 调用 Gitee.AI 生成教案
+2. 本地模式 - 由主 AI (Claude Code) 直接生成教案，本脚本只负责收集学生信息和生成文档
 """
 import os
 import sys
@@ -104,8 +106,9 @@ def save_image_requirements(image_requirements: dict, output_dir: str = None) ->
         str: 保存的文件路径
     """
     if output_dir is None:
+        # generate_with_ai.py 在 tutoring_prep/scripts/ 下，需要向上2层到项目根目录
         output_dir = os.path.abspath(os.path.join(
-            os.path.dirname(__file__), '..', '..', '..', '..', '教案'
+            os.path.dirname(__file__), '..', '..', '教案'
         ))
 
     student_info = image_requirements["student_info"]
@@ -451,17 +454,93 @@ def parse_cli_args():
     return None, None
 
 
-if __name__ == "__main__":
-    # 从环境变量加载 API Key
+def setup_api_mode():
+    """
+    检查并选择 API 运行模式：
+    1. gitee - 使用 Gitee.AI API
+    2. local - 本地模式，由主 AI 直接生成
+    """
     from dotenv import load_dotenv
     import os
+
+    # 尝试从环境变量和 .env 加载
     load_dotenv()
     api_key = os.getenv("GITEE_AI_API_KEY")
-    if not api_key:
-        print("错误：请设置 GITEE_AI_API_KEY 环境变量，或在 .env 文件中配置")
-        exit(1)
 
-    # 尝试解析命令行参数
+    if api_key:
+        return "gitee", api_key
+
+    # 无 API Key，交互式选择
+    print("\n" + "=" * 50)
+    print("选择教案生成模式")
+    print("=" * 50)
+    print("1. 使用 Gitee.AI API 生成教案（需要 API Key）")
+    print("2. 由主 AI 直接生成教案（无需 API Key）")
+    print("3. 退出")
+    choice = input("\n请选择 (1/2/3): ").strip()
+
+    if choice == "1":
+        api_key = input("请输入 Gitee.AI API Key: ").strip()
+        while not api_key:
+            print("API Key 不能为空")
+            api_key = input("请输入 Gitee.AI API Key: ").strip()
+        # 保存到 .env
+        _save_to_env("GITEE_AI_API_KEY", api_key)
+        return "gitee", api_key
+
+    elif choice == "2":
+        return "local", None
+
+    else:
+        print("已退出")
+        exit(0)
+
+
+def _save_to_env(key: str, value: str):
+    """保存配置到 .env 文件"""
+    env_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
+    env_path = os.path.abspath(env_path)
+
+    existing = {}
+    if os.path.exists(env_path):
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if "=" in line and not line.startswith("#"):
+                    k, v = line.split("=", 1)
+                    existing[k.strip()] = v.strip()
+
+    existing[key] = value
+
+    with open(env_path, "w", encoding="utf-8") as f:
+        for k, v in existing.items():
+            f.write(f"{k}={v}\n")
+
+    print(f"已保存 {key} 到 .env 文件")
+
+
+def export_student_info_for_local_mode(student_info: dict) -> str:
+    """
+    本地模式下导出学生信息到文件，供主 AI 读取生成教案
+    返回导出的文件路径
+    """
+    output_dir = os.path.abspath(os.path.join(
+        os.path.dirname(__file__), "..", "..", "教案"
+    ))
+    os.makedirs(output_dir, exist_ok=True)
+
+    filename = os.path.join(output_dir, f"{student_info['name']}_{student_info['topic']}_学生信息.json")
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(student_info, f, ensure_ascii=False, indent=2)
+
+    return filename
+
+
+if __name__ == "__main__":
+    # 选择运行模式
+    mode, api_key = setup_api_mode()
+
+    # 解析命令行参数获取学生信息
     student_info, input_mode = parse_cli_args()
 
     # 如果没有命令行参数，交互式输入
@@ -477,22 +556,34 @@ if __name__ == "__main__":
     print(f"课时：{student_info.get('duration', 60)}分钟")
     print("=" * 50)
 
-    result = generate_teaching_plan_with_ai(api_key, student_info, model="MiniMax-M2.7")
-
-    if result["success"]:
-        print("\n" + "=" * 50)
-        print("Generation SUCCESS!")
-        print(f"Word file: {result['word_file']}")
-        print(f"PPT file: {result['ppt_file']}")
-        print(f"Latency: {result['performance']['latency_ms']}ms, Tokens: {result['performance']['total_tokens']}")
-        save_generation_report(result)
+    if mode == "local":
+        # 本地模式：导出学生信息，由主 AI 生成教案
+        info_file = export_student_info_for_local_mode(student_info)
+        print(f"\n[本地模式] 学生信息已导出到：{info_file}")
+        print("请将以下信息提供给主 AI 以生成教案：")
+        print("-" * 50)
+        print(json.dumps(student_info, ensure_ascii=False, indent=2))
+        print("-" * 50)
+        print("\n主 AI 需要根据这些信息生成符合 model_service.py 中 generate_teaching_plan()")
+        print("返回格式的完整教案 JSON，然后调用 generate_teaching_plan_with_ai() 完成文档生成。")
     else:
-        print(f"\nGeneration FAILED: {result.get('error')}")
+        # Gitee.AI API 模式
+        result = generate_teaching_plan_with_ai(api_key, student_info, model="MiniMax-M2.7")
 
-    print("\nCall Statistics:")
-    stats = get_call_stats()
-    print(f"Total calls: {stats['total_calls']}")
-    print(f"Success: {stats['successful_calls']} | Failed: {stats['failed_calls']}")
-    if stats['avg_latency_ms']:
-        print(f"Avg latency: {stats['avg_latency_ms']}ms")
-    print(f"Total tokens: {stats['total_tokens']}")
+        if result["success"]:
+            print("\n" + "=" * 50)
+            print("Generation SUCCESS!")
+            print(f"Word file: {result['word_file']}")
+            print(f"PPT file: {result['ppt_file']}")
+            print(f"Latency: {result['performance']['latency_ms']}ms, Tokens: {result['performance']['total_tokens']}")
+            save_generation_report(result)
+        else:
+            print(f"\nGeneration FAILED: {result.get('error')}")
+
+        print("\nCall Statistics:")
+        stats = get_call_stats()
+        print(f"Total calls: {stats['total_calls']}")
+        print(f"Success: {stats['successful_calls']} | Failed: {stats['failed_calls']}")
+        if stats['avg_latency_ms']:
+            print(f"Avg latency: {stats['avg_latency_ms']}ms")
+        print(f"Total tokens: {stats['total_tokens']}")

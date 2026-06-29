@@ -122,8 +122,9 @@ def create_teaching_plan(student_info, plan_content, output_dir=None, image_map=
     """
     if output_dir is None:
         # 默认输出到项目根目录下的 教案 文件夹
+        # app.py 在 tutoring_prep/scripts/ 下，需要向上2层到项目根目录
         output_dir = os.path.abspath(os.path.join(
-            os.path.dirname(__file__), '..', '..', '..', '..', '教案'
+            os.path.dirname(__file__), '..', '..', '教案'
         ))
     folder_path = output_dir
     if not os.path.exists(folder_path):

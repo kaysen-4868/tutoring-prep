@@ -814,8 +814,9 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
 
     # 保存文件
     if output_path is None:
+        # ppt_generator.py 在 tutoring_prep/scripts/ppt_generator/ 下，需要向上3层到项目根目录
         output_dir = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
             '教案'
         )
         os.makedirs(output_dir, exist_ok=True)
