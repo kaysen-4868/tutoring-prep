@@ -23,6 +23,7 @@ def import_tutoring_prep():
 tutoring_prep = import_tutoring_prep()
 
 from model_service import GiteeAIModelService, get_call_stats
+from local_model_service import LocalModelService
 
 # 导入数学符号规范化工具
 from math_normalizer import normalize_plan_content
@@ -397,13 +398,62 @@ def interactive_input_student_info():
     student_info["teaching_style"] = teaching_style if teaching_style else "鼓励型"
 
     # 11. 课时长（可选）
-    duration_input = input("请输入课时长（分钟，默认60分钟，不��入则默认60）：").strip()
+    duration_input = input("请输入课时长（分钟，默认60分钟，不输入则默认60）：").strip()
     try:
         student_info["duration"] = int(duration_input) if duration_input else 60
     except ValueError:
         student_info["duration"] = 60
 
+    # 保存学生信息到 memory/students.json
+    _save_student_info(student_info)
+
     return student_info
+
+
+def _save_student_info(student_info: dict) -> bool:
+    """
+    将学生信息保存到 memory/students.json
+    """
+    memory_dir = os.path.join(os.path.dirname(__file__), "memory")
+    os.makedirs(memory_dir, exist_ok=True)
+    students_file = os.path.join(memory_dir, "students.json")
+
+    data = {"_metadata": {"description": "学生信息记忆索引", "version": "1.0"}, "students": {}}
+    if os.path.exists(students_file):
+        try:
+            with open(students_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except (json.JSONDecodeError, IOError):
+            pass
+
+    student_name = student_info.get("name", "未知学生")
+    if "students" not in data:
+        data["students"] = {}
+
+    data["students"][student_name] = {
+        "name": student_info.get("name", ""),
+        "grade": student_info.get("grade", ""),
+        "subject": student_info.get("subject", ""),
+        "textbook": student_info.get("textbook", ""),
+        "topic": student_info.get("topic", ""),
+        "school_type": student_info.get("school_type", ""),
+        "exam_type": student_info.get("exam_type", ""),
+        "weak_points": student_info.get("weak_points", ""),
+        "learning_style": student_info.get("learning_style", ""),
+        "teaching_style": student_info.get("teaching_style", ""),
+        "duration": student_info.get("duration", 60),
+        "last_updated": datetime.now().strftime("%Y-%m-%d")
+    }
+    data["_metadata"]["last_updated"] = datetime.now().strftime("%Y-%m-%d")
+
+    try:
+        with open(students_file, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        print(f"[信息存储] 学生信息已保存到 memory/students.json")
+        return True
+    except IOError as e:
+        print(f"[信息存储] 保存失败: {e}")
+        return False
 
 
 def parse_cli_args():
@@ -450,6 +500,7 @@ def parse_cli_args():
             student_info["teaching_style"] = args.teaching_style
         if args.duration:
             student_info["duration"] = args.duration
+        _save_student_info(student_info)
         return student_info, "cli"
     return None, None
 
@@ -557,15 +608,77 @@ if __name__ == "__main__":
     print("=" * 50)
 
     if mode == "local":
-        # 本地模式：导出学生信息，由主 AI 生成教案
-        info_file = export_student_info_for_local_mode(student_info)
-        print(f"\n[本地模式] 学生信息已导出到：{info_file}")
-        print("请将以下信息提供给主 AI 以生成教案：")
-        print("-" * 50)
-        print(json.dumps(student_info, ensure_ascii=False, indent=2))
-        print("-" * 50)
-        print("\n主 AI 需要根据这些信息生成符合 model_service.py 中 generate_teaching_plan()")
-        print("返回格式的完整教案 JSON，然后调用 generate_teaching_plan_with_ai() 完成文档生成。")
+        # 本地模式：使用 LocalModelService，由主 AI 生成教案
+        print("\n[本地模式] 正在等待主 AI 生成教案...")
+        local_service = LocalModelService()
+        result = local_service.generate_teaching_plan(student_info)
+
+        if not result["success"]:
+            print(f"\n[本地模式] 教案生成失败: {result['error']}")
+            exit(1)
+
+        # 教案生成成功，继续生成文档
+        plan_content = result["plan_content"]
+        print(f"\n[本地模式] 教案生成成功，正在生成文档...")
+
+        # 数学符号规范化
+        try:
+            plan_content = normalize_plan_content(plan_content)
+        except Exception as e:
+            print(f"[警告] 数学符号规范化失败: {e}")
+
+        # 提取配图需求
+        image_requirements = extract_image_requirements(plan_content, student_info)
+        kp_count = image_requirements["total_kp_with_image"]
+        ex_count = image_requirements["total_ex_with_image"]
+        print(f"[本地模式] 配图需求: {kp_count} 个知识点配图, {ex_count} 个例题配图")
+
+        if kp_count > 0 or ex_count > 0:
+            save_image_requirements(image_requirements)
+
+        # 生成 Word 文档
+        print("正在生成 Word 文档...")
+        try:
+            word_file = tutoring_prep.create_teaching_plan(
+                student_info, plan_content, output_dir=None, image_map={}
+            )
+            print(f"Word 文档已生成: {word_file}")
+        except Exception as e:
+            print(f"Word 文档生成失败: {e}")
+            word_file = None
+
+        # 生成 PPT
+        ppt_file = None
+        if PPT_GENERATOR_AVAILABLE:
+            print("正在生成 PPT 演示文稿...")
+            try:
+                ppt_file = create_teaching_ppt(
+                    student_info, plan_content, output_path=None, api_key=None, image_map={}
+                )
+                print(f"PPT 演示文稿已生成: {ppt_file}")
+            except Exception as e:
+                print(f"PPT 生成失败: {e}")
+
+        # 保存生成报告
+        generation_result = {
+            "success": True,
+            "student_info": student_info,
+            "plan_content": plan_content,
+            "word_file": word_file,
+            "ppt_file": ppt_file,
+            "performance": {
+                "latency_ms": result.get("latency_ms", 0),
+                "total_tokens": result.get("total_tokens", 0),
+                "model": "local"
+            }
+        }
+        save_generation_report(generation_result)
+
+        print("\n" + "=" * 50)
+        print("Generation SUCCESS!")
+        print(f"Word file: {word_file}")
+        print(f"PPT file: {ppt_file}")
+        exit(0)
     else:
         # Gitee.AI API 模式
         result = generate_teaching_plan_with_ai(api_key, student_info, model="MiniMax-M2.7")

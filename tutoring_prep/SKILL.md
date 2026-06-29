@@ -3,12 +3,31 @@ name: tutoring-prep
 description: >
   专业家教备课助手。通过对话引导收集学生信息，自动生成结构完整的
   Word 格式教案和 PPT 演示文稿，并保存到本地教案文件夹。支持 LaTeX
-  数学符号自动书面化转换��上标/下标/希腊字母/根号/分数等）。支持学生
+  数学符号自动书面化转换（上标/下标/希腊字母/根号/分数等）。支持学生
   信息记忆索引，可存储多名学生信息并随时调用修改。支持长期备课计划管理，
   可追踪学习进度。数学/理科配图由独立的 math_image skill 负责生成。
+  支持两种运行模式：Gitee.AI API 模式和本地模式（由主 AI 直接生成教案）。
 ---
 # 关键词触发
 - **触发词**：`我要备课`
+
+# 运行模式
+程序支持两种模式运行：
+
+## 模式1：Gitee.AI API 模式
+- 需要有效的 `GITEE_AI_API_KEY`
+- 调用 MiniMax-M2.7 模型直接生成教案
+- 完整流程：信息收集 → AI生成 → 文档生成
+
+## 模式2：本地模式
+- 无需 API Key，由主 AI（Claude Code）直接生成教案
+- 通过文件机制通信：
+  - 请求文件：`scripts/local_requests/{学生姓名}_{课题}_{时间戳}_request.json`
+  - 响应文件：`scripts/local_requests/{学生姓名}_{课题}_{时间戳}_response.json`
+- 主 AI 读取请求文件，生成教案后调用 `LocalModelService.create_response_file()` 写入响应文件
+- 流程：信息收集 → 写入请求文件 → 等待响应 → 读取教案 → 文档生成
+
+**模式选择**：运行程序时自动检测 API Key，若无 Key 则询问用户选择模式
 
 # 学生记忆索引
 - **索引文件路径**:
@@ -18,7 +37,7 @@ description: >
 - **如发现已有学生信息**，在收集学生信息前先询问用户选择模式
 - **如无已储存学生信息**，直接进入「新学生信息录入」流程
 
-# 入口��式选择
+# 入口模式选择
 启动后检查学生信息，询问用户选择：
 ```
 请选择操作：
@@ -77,7 +96,9 @@ description: >
 # 单次备课流程
 1. 收集本次课题/章节（如尚未收集）
 2. 生成课程预览大纲，让用户确认或修改
-3. 用户确认后调用 MiniMax 模型生成教案详细内容
+3. 用户确认后调用模型生成教案详细内容
+   - **API 模式**：调用 `GiteeAIModelService.generate_teaching_plan()`
+   - **本地模式**：写入请求文件，由主 AI 生成后读取响应文件
 4. 生成 Word 文档和 PPT 演示文稿
 5. 询问"是否将本次教案加入学习计划？"（如已有该学生的计划）
 6. 对于数学/理科教案，提示用户如需配图可使用 `math_image` skill
@@ -118,7 +139,7 @@ description: >
       "textbook": "教材版本",
       "school_type": "学校类型",
       "exam_type": "考试类型",
-      "weak_points": "薄弱��",
+      "weak_points": "薄弱点",
       "learning_style": "学习风格",
       "teaching_style": "教学风格",
       "duration": 60,
@@ -151,9 +172,9 @@ description: >
 # 核心交互规则
 1. **分步引导，不一次性索要全部信息**。每次只问1-2个问题，逐步完成学情画像。
 2. **信息确认后生成预览大纲**，让用户确认或修改环节与时间分配。
-3. **用户确认后，调用 MiniMax 模型生成教案详细内容**：
-   - 将学生信息传给 `GiteeAIModelService.generate_teaching_plan()`
-   - MiniMax 返回完整的教案 JSON
+3. **用户确认后，调用模型生成教案详细内容**：
+   - API 模式：将学生信息传给 `GiteeAIModelService.generate_teaching_plan()`
+   - 本地模式：写入请求文件，由主 AI 生成后调用 `LocalModelService.create_response_file()` 写入响应
 4. **拿到 JSON 后，生成 Word 教案和 PPT 演示文稿**：
    - 调用 `app.py` 的 `create_teaching_plan()` 生成 Word 文档
    - 调用 `ppt_generator/create_teaching_ppt()` 生成 PPT 文稿
@@ -164,7 +185,7 @@ description: >
 生成的文件保存在项目根目录下的 `教案` 文件夹：
 - **Word 教案**：`.docx` 格式，文件名 `{学生姓名}_{课题}_教案.docx`
 - **PPT 演示文稿**：`.pptx` 格式，文件名 `{学生姓名}_{课题}_教案.pptx`
-- **数学符号**：LaTeX 标记（如 `x^2`、`\\sqrt{3}`、`\\alpha`）自动转换为书面 Unicode 数学符号
+- **数学符号**：LaTeX 标记（如 `x^2`、`\sqrt{3}`、`\alpha`）自动转换为书面 Unicode 数学符号
 - **自动创建**：`教案` 文件夹不存在时程序会自动创建
 
 # Word 教案文件规范
@@ -215,11 +236,15 @@ pip install python-docx python-pptx Pillow requests python-dotenv
 
 ## math_image skill（配图生成）
 如需生成数学/理科配图（函数图像、几何图形、3D曲面等），请使用独立的 `math_image` skill。
-- **触发词**：`��成配图`、`我需要配图`、`帮我画图`
+- **触发词**：`生成配图`、`我需要配图`、`帮我画图`
 - **使用方式**：用户直接输入题目或描述，skill 调用 GeoGebra 引擎生成图片
 
 # 代码参考
-- **MiniMax 文本模型**：`model_service.py` 的 `GiteeAIModelService.generate_teaching_plan()` 方法
+- **Gitee.AI 文本模型**：`model_service.py` 的 `GiteeAIModelService.generate_teaching_plan()` 方法
+- **本地模式服务**：`local_model_service.py` 的 `LocalModelService` 类
+  - `generate_teaching_plan()` - 生成教案（通过文件机制）
+  - `create_response_file()` - 写入响应文件（供主 AI 调用）
+  - `get_pending_requests()` - 获取待处理请求列表
 - **Word 文档生成**：`app.py` 的 `create_teaching_plan()` 函数
 - **PPT 生成**：`ppt_generator/ppt_generator.py` 的 `create_teaching_ppt()` 函数
 - **数学符号规范化**：`math_normalizer.py` 的 `latex_to_unicode()` 和 `normalize_plan_content()`
@@ -231,3 +256,4 @@ pip install python-docx python-pptx Pillow requests python-dotenv
 - 代码中不要包含 emoji 或非打印符号
 - 必须确保 `教案` 文件夹存在或自动创建
 - 配图需由用户手动复制粘贴题目到 `math_image` skill 单独生成
+- 本地模式运行时，主 AI 需要将生成的教案写入响应文件或调用 `LocalModelService.create_response_file()`

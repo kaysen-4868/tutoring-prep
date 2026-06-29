@@ -1,6 +1,6 @@
 # 教案 PPT 生成器
 
-基于 python-pptx 的教学 PPT 生成工具，用于将教案内容转换为 PowerPoint 演示文稿。
+基于 python-pptx 的教学 PPT 生成工具，用于将教案内容转换为 PowerPoint 演示文稿。支持 Gitee.AI API 模式和本地模式生成的教案。
 
 ## 安装依赖
 
@@ -35,7 +35,7 @@ student_info = {
     'date': '2026-05-23',
 }
 
-# 教案内容
+# 教案内容（可来自 API 模式或本地模式）
 plan_content = {
     'teaching_objectives': {
         'knowledge': ['理解一元一次方程的概念', '掌握解一元一次方程的步骤'],
@@ -79,11 +79,17 @@ print(f"PPT 已生成：{output_path}")
 
 # 指定输出路径
 # output_path = create_teaching_ppt(student_info, plan_content, output_path="D:/自定义路径/教案.pptx")
+
+# API 模式（api_key 预留，暂不用于配图生成）
+# output_path = create_teaching_ppt(student_info, plan_content, api_key="your-api-key", image_map={})
+
+# 本地模式（无需 api_key）
+# output_path = create_teaching_ppt(student_info, plan_content, api_key=None, image_map={})
 ```
 
 ## API 参考
 
-### `create_teaching_ppt(student_info, plan_content, output_path=None)`
+### `create_teaching_ppt(student_info, plan_content, output_path=None, api_key=None, image_map=None)`
 
 生成教学 PPT。
 
@@ -94,6 +100,8 @@ print(f"PPT 已生成：{output_path}")
 | `student_info` | dict | 学生信息，包含 name, subject, grade, textbook, topic, duration, date 等字段 |
 | `plan_content` | dict | 教案内容，包含 teaching_objectives, key_points, time_allocation 等字段 |
 | `output_path` | str | 输出路径（可选），默认保存到同目录下的 `教案` 文件夹 |
+| `api_key` | str | 预留参数（暂未用于 AI 配图生成），本地模式传 None |
+| `image_map` | dict | 配图映射（可选），键为图片标识（kp_0, ex_0 等），值为图片路径。配图由 math_image skill 生成 |
 
 **返回：**
 - `str`: 生成的 PPT 文件路径
@@ -110,6 +118,23 @@ print(f"PPT 已生成：{output_path}")
 | 6-N | 知识讲解（每知识点一页） |
 | N+1 | 例题精讲（每例题一页） |
 | 最后 | 随堂练习、课后作业、总结 |
+
+## 与本地模式集成
+
+本地模式生成教案后，调用此模块生成 PPT：
+
+```python
+from ppt_generator import create_teaching_ppt
+
+# 本地模式获取教案后
+ppt_file = create_teaching_ppt(
+    student_info,      # 学生信息
+    plan_content,      # 教案内容（来自 LocalModelService）
+    output_path=None,  # 默认输出到教案文件夹
+    api_key=None,      # 本地模式不需要 API Key
+    image_map={}       # 配图映射
+)
+```
 
 # 背景图案
 PPT背景，教学培训风格，浅蓝渐变到白色，淡灰色细网格纹理，右下角半透明书本和铅笔剪影，大面积留白，色调柔和护眼，无文字，无水印，高分辨率，可商用，矢量风格，16:9比例
@@ -129,7 +154,7 @@ PPT封面主视觉，技能培训主题，深灰底色，金色齿轮和上升�
 
 PPT封面主视觉，在线教育主题，蓝紫渐变，电脑屏幕和连接的全球地图，科技感强，中心留白，无文字，无水印，高分辨率，可商用，矢量风格，16:9比例
 
-PPT封面主视觉，校园教学主题，绿色和白色为主，卡通校园建筑和书本，明亮清新，上方留白放课程名称，无文字，无水印，高分辨率，可商用，矢量风格，16:9比例
+PPT封面主视觉，校园教学主题，绿色和白色为主，卡通校园建筑和书本，明亮清新，上方留白放课程名称，无文字���无水印，高分辨率，可商用，矢量风格，16:9比例
 
 # 装饰元素（透明背景）
 PPT装饰元素，教学风格，蓝色渐变打开的书本，半透明效果，透明背景，无文字，无水印，高分辨率，可商用，矢量图
@@ -147,7 +172,7 @@ PPT图标，教学培训，蓝色扁平化，包含书本、铅笔、黑板、�
 
 PPT图标，课堂教学，线性风格，包含老师、学生、课桌、讲台、粉笔五个图标，黑色线条，透明背景，无文字，无水印，高分辨率，可商用，矢量图
 
-PPT图标，在线教育，彩色扁平化，包含电脑、手机、摄像头、耳机、云盘五个图标，透明背景，无文字，无水印，高分辨率，可商用，矢量图
+PPT图标，在线教育，彩色扁平化，包含电脑、手机、摄像头、耳机、���盘五个图标，透明背景，无文字，无水印，高分辨率，可商用，矢量图
 
 PPT图标，技能培训，灰色扁平化，包含扳手、齿轮、证书、奖杯、工具箱五个图标，透明背景，无文字，无水印，高分辨率，可商用，矢量图
 
