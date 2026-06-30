@@ -7,17 +7,17 @@
   "students": {
     "示例学生": {
       "name": "示例学生",
-      "grade": "九年级",
+      "grade": "高三",
       "subject": "数学",
-      "textbook": "人教版",
-      "topic": "二次函数",
+      "textbook": "人教B版",
+      "topic": "椭圆",
       "school_type": "普通",
-      "exam_type": "中考",
-      "weak_points": "函数图像变换理解不足",
+      "exam_type": "高考",
+      "weak_points": "椭圆标准方程、几何性质、离心率",
       "learning_style": "视觉型",
       "teaching_style": "鼓励型",
       "duration": 60,
-      "last_updated": "2026-06-18"
+      "last_updated": "2026-06-29"
     }
   }
 }

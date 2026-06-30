@@ -7,23 +7,44 @@
   "plans": {
     "示例学生": {
       "student_name": "示例学生",
-      "grade": "九年级",
+      "grade": "高三",
       "subject": "数学",
-      "textbook": "人教版",
+      "textbook": "人教B版",
       "school_type": "普通",
-      "exam_type": "中考",
-      "weak_points": "函数图像变换理解不足",
+      "exam_type": "高考",
+      "weak_points": "椭圆标准方程、几何性质、离心率",
       "learning_style": "视觉型",
       "teaching_style": "鼓励型",
       "duration": 60,
-      "created_at": "2026-06-18",
-      "last_updated": "2026-06-18",
+      "created_at": "2026-06-29",
+      "last_updated": "2026-06-30",
       "chapters": [
-        { "id": 1, "name": "二次函数的概念", "status": "completed", "completed_at": "2026-06-18", "lesson_file": "示例学生_二次函数的概念_教案" },
-        { "id": 2, "name": "二次函数的图像与性质", "status": "pending" },
-        { "id": 3, "name": "二次函数的平移", "status": "pending" },
-        { "id": 4, "name": "二次函数与一元二次方程", "status": "pending" },
-        { "id": 5, "name": "二次函数的实际应用", "status": "pending" }
+        {
+          "id": 1,
+          "name": "椭圆的标准方程",
+          "status": "completed",
+          "completed_at": "2026-06-30"
+        },
+        {
+          "id": 2,
+          "name": "椭圆的几何性质",
+          "status": "pending"
+        },
+        {
+          "id": 3,
+          "name": "椭圆的离心率",
+          "status": "pending"
+        },
+        {
+          "id": 4,
+          "name": "椭圆与直线的位置关系",
+          "status": "pending"
+        },
+        {
+          "id": 5,
+          "name": "椭圆的实际应用",
+          "status": "pending"
+        }
       ]
     }
   }

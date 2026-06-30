@@ -11,6 +11,49 @@ import json
 import importlib.util
 from datetime import datetime
 
+# ===== 编码设置（Windows 终端乱码解决方案） =====
+if sys.platform == 'win32':
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    except Exception:
+        # 如果 reconfigure 不支持，尝试设置环境变量
+        os.environ['PYTHONIOENCODING'] = 'utf-8'
+
+
+def safe_json_write(filepath: str, data: dict, encoding: str = 'utf-8') -> None:
+    """
+    安全写入 JSON 文件，确保中文引号等特殊字符正确转义
+
+    Args:
+        filepath: 文件路径
+        data: 要写入的数据（字典）
+        encoding: 文件编码，默认 utf-8
+    """
+    os.makedirs(os.path.dirname(filepath) if os.path.dirname(filepath) else '.', exist_ok=True)
+    with open(filepath, 'w', encoding=encoding) as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.flush()
+
+
+def normalize_path_display(path: str) -> str:
+    """
+    规范化路径显示，解决 Windows 控制台中文路径乱码问题
+
+    Args:
+        path: 原路径
+
+    Returns:
+        str: 规范化后的路径（用于显示）
+    """
+    if not path:
+        return ""
+    try:
+        # Windows 控制台默认 GBK 编码
+        return path.encode('utf-8').decode('gbk')
+    except Exception:
+        return path
+
 
 def import_tutoring_prep():
     """Dynamically import app.py (filename contains hyphen, cannot use direct import)"""

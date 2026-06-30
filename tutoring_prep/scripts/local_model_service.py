@@ -7,10 +7,37 @@
 - 读取响应文件：{学生姓名}_{课题}_local_response.json
 """
 import os
+import sys
 import json
 import time
 from datetime import datetime
 from typing import Optional
+
+# ===== 编码设置（Windows 终端乱码解决方案） =====
+if sys.platform == 'win32':
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    except Exception:
+        os.environ['PYTHONIOENCODING'] = 'utf-8'
+
+
+def normalize_path_display(path: str) -> str:
+    """
+    规范化路径显示，解决 Windows 控制台中文路径乱码问题
+
+    Args:
+        path: 原路径
+
+    Returns:
+        str: 规范化后的路径（用于显示）
+    """
+    if not path:
+        return ""
+    try:
+        return path.encode('utf-8').decode('gbk')
+    except Exception:
+        return path
 
 
 class LocalModelService:

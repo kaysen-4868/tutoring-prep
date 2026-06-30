@@ -6,6 +6,14 @@ PPT 生成器 - 将教案内容转换为 PowerPoint 演示文稿
 import os
 import sys
 
+# ===== 动态路径定义（基于脚本所在位置自动计算） =====
+# 获取脚本所在目录的绝对路径
+_SCRIPT_LOC = os.path.abspath(__file__) if '__file__' in dir() else None
+_SCRIPT_DIR = os.path.dirname(_SCRIPT_LOC) if _SCRIPT_LOC else os.getcwd()
+# ppt_generator.py 位于 tutoring_prep/scripts/ppt_generator/，向上4层得到项目根目录
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))))
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "教案")
+
 # 导入数学符号规范化工具
 try:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -753,10 +761,8 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
             from model_service import GiteeAIModelService
 
             service = GiteeAIModelService(api_key=api_key)
-            images_dir = os.path.join(
-                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                '教案'
-            )
+            # 使用预先计算好的 OUTPUT_DIR（项目根目录/教案）
+            images_dir = OUTPUT_DIR
             os.makedirs(images_dir, exist_ok=True)
 
             for i, kp in enumerate(knowledge_points):
@@ -814,14 +820,10 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
 
     # 保存文件
     if output_path is None:
-        # ppt_generator.py 在 tutoring_prep/scripts/ppt_generator/ 下，需要向上3层到项目根目录
-        output_dir = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-            '教案'
-        )
-        os.makedirs(output_dir, exist_ok=True)
+        # 使用预先计算好的 OUTPUT_DIR（项目根目录/教案）
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
         output_path = os.path.join(
-            output_dir,
+            OUTPUT_DIR,
             f"{student_info['name']}_{student_info['topic']}_教案.pptx"
         )
 

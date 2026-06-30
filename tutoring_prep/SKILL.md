@@ -1,5 +1,5 @@
 ---
-name: tutoring-prep
+name: tutoring_prep
 description: >
   专业家教备课助手。通过对话引导收集学生信息，自动生成结构完整的
   Word 格式教案和 PPT 演示文稿，并保存到本地教案文件夹。支持 LaTeX
