@@ -1,1 +1,0 @@
-{"start_time": "2026-06-18 00:00:00.000", "end_time": "2026-06-18 00:01:30.000", "latency_ms": 90000, "prompt_tokens": 800, "completion_tokens": 5000, "total_tokens": 5800, "model": "MiniMax-M2.7", "temperature": 0.7, "prompt": "（示例调用记录 - 内容已脱敏）"}
