@@ -12,6 +12,8 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
+from utils import get_output_dir
+
 # 导入数学符号规范化工具
 try:
     from math_normalizer import latex_to_unicode
@@ -121,11 +123,7 @@ def create_teaching_plan(student_info, plan_content, output_dir=None, image_map=
         output_dir: str, 输出目录，默认为根目录下的 教案 文件夹
     """
     if output_dir is None:
-        # 默认输出到项目根目录下的 教案 文件夹
-        # app.py 在 tutoring_prep/scripts/ 下，需要向上2层到项目根目录
-        output_dir = os.path.abspath(os.path.join(
-            os.path.dirname(__file__), '..', '..', '教案'
-        ))
+        output_dir = get_output_dir()
     folder_path = output_dir
     if not os.path.exists(folder_path):
         os.makedirs(folder_path)

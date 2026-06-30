@@ -6,26 +6,23 @@
 """
 import sys
 import os
+import json
+import importlib.util
+from datetime import datetime
 
-# ===== 编码设置（必须放在最前面） =====
-# 解决 Windows 终端 GBK 编码与 UTF-8 输出冲突
-if sys.platform == 'win32':
-    try:
-        sys.stdout.reconfigure(encoding='utf-8')
-        sys.stderr.reconfigure(encoding='utf-8')
-    except Exception:
-        # 如果 reconfigure 不支持，尝试设置 PYTHONIOENCODING
-        os.environ['PYTHONIOENCODING'] = 'utf-8'
+from utils import (
+    setup_windows_encoding, get_scripts_dir, get_output_dir,
+    safe_json_write, safe_json_read, normalize_path_display,
+)
+from memory_manager import update_learning_plan_chapter
 
-# ===== 动态路径定义（基于脚本所在位置自动计算） =====
-# 获取脚本所在目录的绝对路径
-# local_run.py 位于 tutoring_prep/scripts/ 目录下
-_SCRIPT_LOC = os.path.abspath(__file__) if '__file__' in dir() else None
-SCRIPT_DIR = os.path.dirname(_SCRIPT_LOC) if _SCRIPT_LOC else os.getcwd()
-# PROJECT_ROOT 是 tutoring_prep 的上级目录（即项目根目录）
-# SCRIPT_DIR = tutoring_prep/scripts，需要上两级得到项目根目录
+# ===== 编码设置 =====
+setup_windows_encoding()
+
+# ===== 路径常量 =====
+SCRIPT_DIR = get_scripts_dir()
 PROJECT_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))
-OUTPUT_DIR = os.path.join(PROJECT_ROOT, "教案")
+OUTPUT_DIR = get_output_dir()
 
 # 确保路径已添加到 sys.path
 if SCRIPT_DIR not in sys.path:
@@ -33,53 +30,6 @@ if SCRIPT_DIR not in sys.path:
 ppt_generator_dir = os.path.join(SCRIPT_DIR, "ppt_generator")
 if ppt_generator_dir not in sys.path:
     sys.path.insert(0, ppt_generator_dir)
-
-
-def safe_json_write(filepath: str, data: dict, encoding: str = 'utf-8') -> None:
-    """
-    安全写入 JSON 文件，确保中文引号等特殊字符正确转义
-
-    Args:
-        filepath: 文件路径
-        data: 要写入的数据（字典）
-        encoding: 文件编码，默认 utf-8
-    """
-    os.makedirs(os.path.dirname(filepath) if os.path.dirname(filepath) else OUTPUT_DIR, exist_ok=True)
-    with open(filepath, 'w', encoding=encoding) as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.flush()
-
-
-def safe_json_read(filepath: str, encoding: str = 'utf-8') -> dict:
-    """
-    安全读取 JSON 文件
-
-    Args:
-        filepath: 文件路径
-        encoding: 文件编码，默认 utf-8
-
-    Returns:
-        dict: 解析后的数据
-    """
-    with open(filepath, 'r', encoding=encoding) as f:
-        return json.load(f)
-
-
-def normalize_path_display(path: str) -> str:
-    """
-    规范化路径显示，解决 Windows 控制台中文路径乱码问题
-
-    Args:
-        path: 原路径
-
-    Returns:
-        str: 规范化后的路径（用于显示）
-    """
-    try:
-        # 尝试用 UTF-8 解码再编码为 GBK（Windows 控制台默认 GBK）
-        return path.encode('utf-8').decode('gbk')
-    except Exception:
-        return path
 
 
 def run_local_generation(student_info: dict, plan_content: dict = None) -> dict:
@@ -93,10 +43,6 @@ def run_local_generation(student_info: dict, plan_content: dict = None) -> dict:
     Returns:
         dict: 包含生成结果的字典
     """
-    import json
-    import importlib.util
-    from datetime import datetime
-
     student_name = student_info.get('name', '未知学生')
     topic = student_info.get('topic', '未知课题')
 
@@ -142,7 +88,7 @@ def run_local_generation(student_info: dict, plan_content: dict = None) -> dict:
         save_image_requirements(image_requirements, OUTPUT_DIR)
         print(f"[本地模式] 配图需求已保存")
 
-    # 动态导入 app.py（文件名含连字符，无法直接 import）
+    # 动态导入 app.py
     app_module_path = os.path.join(SCRIPT_DIR, "app.py")
     spec = importlib.util.spec_from_file_location("tutoring_prep_app", app_module_path)
     tutoring_prep_app = importlib.util.module_from_spec(spec)
@@ -190,7 +136,7 @@ def run_local_generation(student_info: dict, plan_content: dict = None) -> dict:
 
 def update_learning_plan(student_name: str, chapter_id: int, status: str = "completed") -> bool:
     """
-    更新学习计划中章节的状态
+    更新学习计划中章节的状态（委托给 memory_manager）
 
     Args:
         student_name: 学生姓名
@@ -200,40 +146,11 @@ def update_learning_plan(student_name: str, chapter_id: int, status: str = "comp
     Returns:
         bool: 更新是否成功
     """
-    import json
-    from datetime import datetime
-
-    plans_file = os.path.join(SCRIPT_DIR, "memory", "learning_plans.json")
-
-    try:
-        with open(plans_file, 'r', encoding='utf-8') as f:
-            plans_data = json.load(f)
-
-        if student_name in plans_data.get('plans', {}):
-            chapters = plans_data['plans'][student_name].get('chapters', [])
-            for chapter in chapters:
-                if chapter['id'] == chapter_id:
-                    chapter['status'] = status
-                    if status == 'completed':
-                        chapter['completed_at'] = datetime.now().strftime('%Y-%m-%d')
-                    break
-
-            plans_data['plans'][student_name]['last_updated'] = datetime.now().strftime('%Y-%m-%d')
-
-            with open(plans_file, 'w', encoding='utf-8') as f:
-                json.dump(plans_data, f, ensure_ascii=False, indent=2)
-
-            return True
-    except Exception as e:
-        print(f"[本地模式] 更新学习计划失败: {e}")
-
-    return False
+    return update_learning_plan_chapter(student_name, chapter_id, status)
 
 
 if __name__ == "__main__":
     # 测试代码
-    import json
-
     print("=" * 50)
     print("本地模式运行封装脚本测试")
     print("=" * 50)

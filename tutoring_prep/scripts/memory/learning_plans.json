@@ -28,7 +28,8 @@
         {
           "id": 2,
           "name": "椭圆的几何性质",
-          "status": "pending"
+          "status": "completed",
+          "completed_at": "2026-06-30"
         },
         {
           "id": 3,

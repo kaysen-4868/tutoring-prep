@@ -3,41 +3,25 @@
 本地模型服务封装
 当没有 API Key 时，由主 AI（Claude Code）生成教案内容
 通过文件进行通信：
-- 写入请求文件：{学生姓名}_{课题}_local_request.json
-- 读取响应文件：{学生姓名}_{课题}_local_response.json
+- 写入请求文件：{学生姓名}_{课题}_{时间戳}_request.json
+- 读取响应文件：{学生姓名}_{课题}_{时间戳}_response.json
+
+通信机制改进（v2）：
+- 响应文件写入采用原子操作（.tmp → 重命名），避免读半成品
+- 响应读取支持自动重试（JSON 解析失败时等待后重试）
+- 响应文件处理完成后移至 archive/ 子目录归档，而非直接删除
 """
 import os
-import sys
 import json
 import time
+import shutil
 from datetime import datetime
 from typing import Optional
 
-# ===== 编码设置（Windows 终端乱码解决方案） =====
-if sys.platform == 'win32':
-    try:
-        sys.stdout.reconfigure(encoding='utf-8')
-        sys.stderr.reconfigure(encoding='utf-8')
-    except Exception:
-        os.environ['PYTHONIOENCODING'] = 'utf-8'
+from utils import setup_windows_encoding
 
-
-def normalize_path_display(path: str) -> str:
-    """
-    规范化路径显示，解决 Windows 控制台中文路径乱码问题
-
-    Args:
-        path: 原路径
-
-    Returns:
-        str: 规范化后的路径（用于显示）
-    """
-    if not path:
-        return ""
-    try:
-        return path.encode('utf-8').decode('gbk')
-    except Exception:
-        return path
+# Windows 编码设置
+setup_windows_encoding()
 
 
 class LocalModelService:
@@ -103,38 +87,42 @@ class LocalModelService:
 
         while elapsed < timeout:
             if os.path.exists(response_file):
-                try:
-                    with open(response_file, 'r', encoding='utf-8') as f:
-                        response_data = json.load(f)
+                # 读取响应文件，支持 JSON 解析重试（防止文件尚在写入中）
+                response_data = self._read_response_with_retry(response_file, max_retries=3, retry_delay=0.5)
 
-                    # 标记请求完成
-                    request_data["status"] = "completed"
-                    with open(request_file, 'w', encoding='utf-8') as f:
-                        json.dump(request_data, f, ensure_ascii=False, indent=2)
-
-                    # 清理响应文件（避免累积）
-                    os.remove(response_file)
-
-                    plan_content = response_data.get("plan_content")
-                    if plan_content:
-                        return {
-                            "success": True,
-                            "plan_content": plan_content,
-                            "latency_ms": response_data.get("latency_ms", 0),
-                            "total_tokens": response_data.get("total_tokens", 0),
-                            "mode": "local"
-                        }
-                    else:
-                        return {
-                            "success": False,
-                            "error": "响应文件中没有 plan_content 字段",
-                            "latency_ms": 0,
-                            "total_tokens": 0
-                        }
-                except json.JSONDecodeError as e:
+                if response_data is None:
+                    # 多次重试后仍无法解析，可能是内容损坏
+                    # 归档损坏文件以供排查，然后退出
+                    self._archive_file(response_file, suffix="_corrupted")
                     return {
                         "success": False,
-                        "error": f"响应文件 JSON 解析失败: {str(e)}",
+                        "error": f"响应文件 JSON 解析失败（多次重试后放弃），文件已移至 archive/",
+                        "latency_ms": 0,
+                        "total_tokens": 0
+                    }
+
+                # JSON 解析成功
+                # 标记请求完成
+                request_data["status"] = "completed"
+                with open(request_file, 'w', encoding='utf-8') as f:
+                    json.dump(request_data, f, ensure_ascii=False, indent=2)
+
+                # 归档响应文件（移至 archive/ 子目录保留记录，而非直接删除）
+                self._archive_file(response_file)
+
+                plan_content = response_data.get("plan_content")
+                if plan_content:
+                    return {
+                        "success": True,
+                        "plan_content": plan_content,
+                        "latency_ms": response_data.get("latency_ms", 0),
+                        "total_tokens": response_data.get("total_tokens", 0),
+                        "mode": "local"
+                    }
+                else:
+                    return {
+                        "success": False,
+                        "error": "响应文件中没有 plan_content 字段",
                         "latency_ms": 0,
                         "total_tokens": 0
                     }
@@ -155,6 +143,75 @@ class LocalModelService:
             "latency_ms": 0,
             "total_tokens": 0
         }
+
+    @staticmethod
+    def _read_response_with_retry(filepath: str, max_retries: int = 3,
+                                  retry_delay: float = 0.5) -> Optional[dict]:
+        """
+        读取响应文件并解析 JSON，失败时自动重试
+
+        主 AI 写入响应文件的过程可能不是原子操作（尤其是大文件），
+        如果检测到文件存在但内容尚未写完整，立即解析会失败。
+        此方法在解析失败时等待片刻后重试，给写入方完成时间。
+
+        Args:
+            filepath: 响应文件路径
+            max_retries: 最大重试次数
+            retry_delay: 每次重试间的等待秒数
+
+        Returns:
+            Optional[dict]: 解析成功返回数据，失败返回 None
+        """
+        for attempt in range(max_retries):
+            try:
+                with open(filepath, 'r', encoding='utf-8') as f:
+                    return json.load(f)
+            except (json.JSONDecodeError, IOError):
+                if attempt < max_retries - 1:
+                    time.sleep(retry_delay)
+        return None
+
+    @staticmethod
+    def _archive_file(filepath: str, suffix: str = "") -> bool:
+        """
+        将已处理的响应文件归档，而非直接删除
+
+        归档目录为原文件所在目录下的 archive/ 子目录。
+        保留历史记录便于排查和回溯。
+
+        Args:
+            filepath: 原文件路径
+            suffix: 可选的后缀（如 "_corrupted"），在文件名中追加
+
+        Returns:
+            bool: 是否成功
+        """
+        if not os.path.exists(filepath):
+            return True
+        parent_dir = os.path.dirname(filepath)
+        archive_dir = os.path.join(parent_dir, "archive")
+        os.makedirs(archive_dir, exist_ok=True)
+
+        basename = os.path.basename(filepath)
+        name, ext = os.path.splitext(basename)
+        archived_name = f"{name}{suffix}{ext}"
+        archived_path = os.path.join(archive_dir, archived_name)
+
+        # 如果归档文件已存在，追加时间戳避免覆盖
+        if os.path.exists(archived_path):
+            archived_name = f"{name}{suffix}_{datetime.now().strftime('%H%M%S')}{ext}"
+            archived_path = os.path.join(archive_dir, archived_name)
+
+        try:
+            shutil.move(filepath, archived_path)
+            return True
+        except (IOError, shutil.Error):
+            # 移动失败时尝试删除（至少不留下垃圾）
+            try:
+                os.remove(filepath)
+            except OSError:
+                pass
+            return False
 
     def _build_prompt(self, student_info: dict) -> str:
         """构建教案生成提示词"""
@@ -276,8 +333,14 @@ class LocalModelService:
             "total_tokens": 0
         }
 
-        with open(output_path, 'w', encoding='utf-8') as f:
+        # 原子写入：先写 .tmp 文件，再重命名为目标路径
+        # 这样读取方不会读到不完整的文件
+        tmp_path = output_path + ".tmp"
+        with open(tmp_path, 'w', encoding='utf-8') as f:
             json.dump(response_data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.rename(tmp_path, output_path)
 
         return output_path
 

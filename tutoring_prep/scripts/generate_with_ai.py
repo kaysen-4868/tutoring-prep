@@ -11,59 +11,29 @@ import json
 import importlib.util
 from datetime import datetime
 
-# ===== 编码设置（Windows 终端乱码解决方案） =====
-if sys.platform == 'win32':
-    try:
-        sys.stdout.reconfigure(encoding='utf-8')
-        sys.stderr.reconfigure(encoding='utf-8')
-    except Exception:
-        # 如果 reconfigure 不支持，尝试设置环境变量
-        os.environ['PYTHONIOENCODING'] = 'utf-8'
+from utils import setup_windows_encoding, get_output_dir, get_project_root
+from memory_manager import save_student_info as _save_student_info_to_memory
+
+# Windows 编码设置
+setup_windows_encoding()
 
 
-def safe_json_write(filepath: str, data: dict, encoding: str = 'utf-8') -> None:
+# 延迟加载 app.py 模块（避免模块导入时触发动态导入）
+# 通过 _get_tutoring_prep() 函数按需获取
+_tutoring_prep_cache = None
+
+def _get_tutoring_prep():
     """
-    安全写入 JSON 文件，确保中文引号等特殊字符正确转义
-
-    Args:
-        filepath: 文件路径
-        data: 要写入的数据（字典）
-        encoding: 文件编码，默认 utf-8
+    延迟获取 tutoring_prep（app.py）模块
+    使用缓存避免重复动态导入
     """
-    os.makedirs(os.path.dirname(filepath) if os.path.dirname(filepath) else '.', exist_ok=True)
-    with open(filepath, 'w', encoding=encoding) as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.flush()
-
-
-def normalize_path_display(path: str) -> str:
-    """
-    规范化路径显示，解决 Windows 控制台中文路径乱码问题
-
-    Args:
-        path: 原路径
-
-    Returns:
-        str: 规范化后的路径（用于显示）
-    """
-    if not path:
-        return ""
-    try:
-        # Windows 控制台默认 GBK 编码
-        return path.encode('utf-8').decode('gbk')
-    except Exception:
-        return path
-
-
-def import_tutoring_prep():
-    """Dynamically import app.py (filename contains hyphen, cannot use direct import)"""
-    module_path = os.path.join(os.path.dirname(__file__), "app.py")
-    spec = importlib.util.spec_from_file_location("tutoring_prep", module_path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-tutoring_prep = import_tutoring_prep()
+    global _tutoring_prep_cache
+    if _tutoring_prep_cache is None:
+        module_path = os.path.join(os.path.dirname(__file__), "app.py")
+        spec = importlib.util.spec_from_file_location("tutoring_prep", module_path)
+        _tutoring_prep_cache = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_tutoring_prep_cache)
+    return _tutoring_prep_cache
 
 from model_service import GiteeAIModelService, get_call_stats
 from local_model_service import LocalModelService
@@ -150,10 +120,7 @@ def save_image_requirements(image_requirements: dict, output_dir: str = None) ->
         str: 保存的文件路径
     """
     if output_dir is None:
-        # generate_with_ai.py 在 tutoring_prep/scripts/ 下，需要向上2层到项目根目录
-        output_dir = os.path.abspath(os.path.join(
-            os.path.dirname(__file__), '..', '..', '教案'
-        ))
+        output_dir = get_output_dir()
 
     student_info = image_requirements["student_info"]
     student_name = student_info['name']
@@ -261,7 +228,7 @@ def generate_teaching_plan_with_ai(
 
     image_map = {}
     try:
-        word_file = tutoring_prep.create_teaching_plan(student_info, plan_content, output_dir, image_map)
+        word_file = _get_tutoring_prep().create_teaching_plan(student_info, plan_content, output_dir, image_map)
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Word saved: {word_file}")
     except Exception as e:
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Word generation failed: {str(e)}")
@@ -448,55 +415,10 @@ def interactive_input_student_info():
         student_info["duration"] = 60
 
     # 保存学生信息到 memory/students.json
-    _save_student_info(student_info)
+    _save_student_info_to_memory(student_info)
+    print(f"[信息存储] 学生信息已保存到 memory/students.json")
 
     return student_info
-
-
-def _save_student_info(student_info: dict) -> bool:
-    """
-    将学生信息保存到 memory/students.json
-    """
-    memory_dir = os.path.join(os.path.dirname(__file__), "memory")
-    os.makedirs(memory_dir, exist_ok=True)
-    students_file = os.path.join(memory_dir, "students.json")
-
-    data = {"_metadata": {"description": "学生信息记忆索引", "version": "1.0"}, "students": {}}
-    if os.path.exists(students_file):
-        try:
-            with open(students_file, "r", encoding="utf-8") as f:
-                data = json.load(f)
-        except (json.JSONDecodeError, IOError):
-            pass
-
-    student_name = student_info.get("name", "未知学生")
-    if "students" not in data:
-        data["students"] = {}
-
-    data["students"][student_name] = {
-        "name": student_info.get("name", ""),
-        "grade": student_info.get("grade", ""),
-        "subject": student_info.get("subject", ""),
-        "textbook": student_info.get("textbook", ""),
-        "topic": student_info.get("topic", ""),
-        "school_type": student_info.get("school_type", ""),
-        "exam_type": student_info.get("exam_type", ""),
-        "weak_points": student_info.get("weak_points", ""),
-        "learning_style": student_info.get("learning_style", ""),
-        "teaching_style": student_info.get("teaching_style", ""),
-        "duration": student_info.get("duration", 60),
-        "last_updated": datetime.now().strftime("%Y-%m-%d")
-    }
-    data["_metadata"]["last_updated"] = datetime.now().strftime("%Y-%m-%d")
-
-    try:
-        with open(students_file, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        print(f"[信息存储] 学生信息已保存到 memory/students.json")
-        return True
-    except IOError as e:
-        print(f"[信息存储] 保存失败: {e}")
-        return False
 
 
 def parse_cli_args():
@@ -543,7 +465,7 @@ def parse_cli_args():
             student_info["teaching_style"] = args.teaching_style
         if args.duration:
             student_info["duration"] = args.duration
-        _save_student_info(student_info)
+        _save_student_info_to_memory(student_info)
         return student_info, "cli"
     return None, None
 
@@ -592,8 +514,7 @@ def setup_api_mode():
 
 def _save_to_env(key: str, value: str):
     """保存配置到 .env 文件"""
-    env_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
-    env_path = os.path.abspath(env_path)
+    env_path = os.path.join(get_project_root(), ".env")
 
     existing = {}
     if os.path.exists(env_path):
@@ -618,9 +539,7 @@ def export_student_info_for_local_mode(student_info: dict) -> str:
     本地模式下导出学生信息到文件，供主 AI 读取生成教案
     返回导出的文件路径
     """
-    output_dir = os.path.abspath(os.path.join(
-        os.path.dirname(__file__), "..", "..", "教案"
-    ))
+    output_dir = get_output_dir()
     os.makedirs(output_dir, exist_ok=True)
 
     filename = os.path.join(output_dir, f"{student_info['name']}_{student_info['topic']}_学生信息.json")
@@ -682,7 +601,7 @@ if __name__ == "__main__":
         # 生成 Word 文档
         print("正在生成 Word 文档...")
         try:
-            word_file = tutoring_prep.create_teaching_plan(
+            word_file = _get_tutoring_prep().create_teaching_plan(
                 student_info, plan_content, output_dir=None, image_map={}
             )
             print(f"Word 文档已生成: {word_file}")

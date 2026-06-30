@@ -6,17 +6,14 @@ PPT 生成器 - 将教案内容转换为 PowerPoint 演示文稿
 import os
 import sys
 
-# ===== 动态路径定义（基于脚本所在位置自动计算） =====
-# 获取脚本所在目录的绝对路径
-_SCRIPT_LOC = os.path.abspath(__file__) if '__file__' in dir() else None
-_SCRIPT_DIR = os.path.dirname(_SCRIPT_LOC) if _SCRIPT_LOC else os.getcwd()
-# ppt_generator.py 位于 tutoring_prep/scripts/ppt_generator/，向上4层得到项目根目录
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(_SCRIPT_DIR))))
-OUTPUT_DIR = os.path.join(PROJECT_ROOT, "教案")
+from utils import get_output_dir, get_scripts_dir
+
+# 输出目录：项目根目录/教案
+OUTPUT_DIR = get_output_dir()
 
 # 导入数学符号规范化工具
 try:
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.path.insert(0, get_scripts_dir())
     from math_normalizer import latex_to_unicode
 except ImportError:
     def latex_to_unicode(text): return text
@@ -417,7 +414,7 @@ def _create_knowledge_slide(prs, knowledge_point, index, image_path=None):
     return slide
 
 
-def _create_example_slide(prs, example, index):
+def _create_example_slide(prs, example, index, image_path=None):
     """创建例题精讲页"""
     slide_layout = prs.slide_layouts[6]
     slide = prs.slides.add_slide(slide_layout)
@@ -432,10 +429,24 @@ def _create_example_slide(prs, example, index):
 
     y_pos = 1.2
 
+    # 如果有例题配图，左侧放图，右侧放内容
+    has_image = image_path and os.path.exists(image_path)
+    if has_image:
+        slide.shapes.add_picture(
+            image_path,
+            Inches(0.3), Inches(1.3),
+            Inches(4.5), Inches(4.5)
+        )
+        content_left = Inches(5.0)
+        content_width = Inches(4.8)
+    else:
+        content_left = Inches(0.5)
+        content_width = Inches(9)
+
     # 题目（用浅灰背景框，数学符号书面化）
     shape = slide.shapes.add_shape(
         MSO_SHAPE.ROUNDED_RECTANGLE,
-        Inches(0.5), Inches(y_pos), Inches(9), Inches(0.8)
+        content_left, Inches(y_pos), content_width, Inches(0.8)
     )
     shape.fill.solid()
     shape.fill.fore_color.rgb = COLOR_LIGHT_BG
@@ -453,12 +464,12 @@ def _create_example_slide(prs, example, index):
     # 考点分析（数学符号书面化）
     _add_title_shape(
         slide, "考点分析",
-        Inches(0.5), Inches(y_pos), Inches(9), Inches(0.4),
+        content_left, Inches(y_pos), content_width, Inches(0.4),
         font_size=18, bold=True, color=COLOR_ACCENT
     )
     y_pos += 0.4
     shape = slide.shapes.add_textbox(
-        Inches(0.7), Inches(y_pos), Inches(8.6), Inches(0.5)
+        content_left + Inches(0.2), Inches(y_pos), content_width - Inches(0.2), Inches(0.5)
     )
     tf = shape.text_frame
     tf.word_wrap = True
@@ -471,12 +482,12 @@ def _create_example_slide(prs, example, index):
     # 完整解析（数学符号书面化）
     _add_title_shape(
         slide, "完整解析",
-        Inches(0.5), Inches(y_pos), Inches(9), Inches(0.4),
+        content_left, Inches(y_pos), content_width, Inches(0.4),
         font_size=18, bold=True, color=COLOR_ACCENT
     )
     y_pos += 0.4
     shape = slide.shapes.add_textbox(
-        Inches(0.7), Inches(y_pos), Inches(8.6), Inches(1.0)
+        content_left + Inches(0.2), Inches(y_pos), content_width - Inches(0.2), Inches(1.0)
     )
     tf = shape.text_frame
     tf.word_wrap = True
@@ -489,12 +500,12 @@ def _create_example_slide(prs, example, index):
     # 点拨语（数学符号书面化）
     _add_title_shape(
         slide, "点拨语",
-        Inches(0.5), Inches(y_pos), Inches(9), Inches(0.4),
+        content_left, Inches(y_pos), content_width, Inches(0.4),
         font_size=18, bold=True, color=COLOR_ACCENT
     )
     y_pos += 0.4
     shape = slide.shapes.add_textbox(
-        Inches(0.7), Inches(y_pos), Inches(8.6), Inches(0.5)
+        content_left + Inches(0.2), Inches(y_pos), content_width - Inches(0.2), Inches(0.5)
     )
     tf = shape.text_frame
     tf.word_wrap = True
@@ -508,12 +519,12 @@ def _create_example_slide(prs, example, index):
     # 变式拓展（数学符号书面化）
     _add_title_shape(
         slide, "变式拓展",
-        Inches(0.5), Inches(y_pos), Inches(9), Inches(0.4),
+        content_left, Inches(y_pos), content_width, Inches(0.4),
         font_size=18, bold=True, color=COLOR_ACCENT
     )
     y_pos += 0.4
     shape = slide.shapes.add_textbox(
-        Inches(0.7), Inches(y_pos), Inches(8.6), Inches(0.5)
+        content_left + Inches(0.2), Inches(y_pos), content_width - Inches(0.2), Inches(0.5)
     )
     tf = shape.text_frame
     tf.word_wrap = True
@@ -757,7 +768,7 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
     # 如果没有 image_map 配图但提供了 api_key，尝试 AI 生成配图（降级）
     if not image_paths and api_key and knowledge_points:
         try:
-            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            sys.path.insert(0, get_scripts_dir())
             from model_service import GiteeAIModelService
 
             service = GiteeAIModelService(api_key=api_key)
@@ -807,7 +818,7 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
         ex_image = None
         if image_map and f'ex_{i}' in image_map:
             ex_image = image_map[f'ex_{i}']
-        _create_example_slide(prs, ex, i + 1)
+        _create_example_slide(prs, ex, i + 1, image_path=ex_image)
 
     # 7. 随堂练习
     _create_exercises_slide(prs, plan_content)
