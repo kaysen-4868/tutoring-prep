@@ -170,3 +170,21 @@ __pycache__/
 # 编辑器本地配置
 .vscode/
 .idea/
+
+# 输出目录（用户本地生成，不上传）
+教案/*
+!教案/.gitkeep
+
+# API 调用日志
+call_logs/
+
+# 本地模式请求/响应文件
+local_requests/
+
+# 学生信息和学习计划索引
+memory/
+
+generation_reports/
+
+# Claude Code 本地设置
+.claude/settings.local.json
