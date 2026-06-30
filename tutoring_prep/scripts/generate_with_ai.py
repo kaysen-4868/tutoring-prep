@@ -437,13 +437,28 @@ def parse_cli_args():
     parser.add_argument("--exam-type", help="考试类型（可选）")
     parser.add_argument("--weak-points", help="主要薄弱点（可选）")
     parser.add_argument("--learning-style", help="学习风格（可选）")
-    parser.add_argument("--teaching-style", help="教学风格��可选）")
+    parser.add_argument("--teaching-style", help="教学风格（可选）")
     parser.add_argument("--duration", "-d", type=int, help="课时长（分钟，默认60）")
     parser.add_argument("--local", "-l", action="store_true", help="强制使用本地模式（无需 API Key）")
+    parser.add_argument("--plan-content", type=str,
+                        help="直接指定教案内容 JSON 文件路径，跳过 AI 生成，直接生成 Word/PPT 文档")
 
     args = parser.parse_args()
 
-    # 检查是否提供了必要的命令行参数
+    # === 模式3：直接读取教案内容 JSON 文件 ===
+    if args.plan_content:
+        try:
+            with open(args.plan_content, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception as e:
+            print(f"读取教案内容文件失败: {e}")
+            sys.exit(1)
+        # 兼容两种格式：{student_info, plan_content} 或 纯 plan_content
+        student_info = data.get("student_info", {})
+        plan_content = data.get("plan_content", data)
+        return student_info, "plan_content", args.local, plan_content
+
+    # === 模式1/2：命令行参数指定学生信息 ===
     if args.name and args.grade and args.subject and args.topic:
         student_info = {
             "name": args.name,
@@ -467,16 +482,22 @@ def parse_cli_args():
         if args.duration:
             student_info["duration"] = args.duration
         _save_student_info_to_memory(student_info)
-        return student_info, "cli", args.local
-    return None, None, args.local
+        return student_info, "cli", args.local, None
+    return None, None, args.local, None
 
 
-def setup_api_mode():
+def setup_api_mode(force_local: bool = False):
     """
     检查并选择 API 运行模式：
     1. gitee - 使用 Gitee.AI API
     2. local - 本地模式，由主 AI 直接生成
+
+    Args:
+        force_local: 为 True 时跳过交互，强制使用本地模式（无需 API Key 和环境交互）
     """
+    if force_local:
+        return "local", None
+
     from dotenv import load_dotenv
     import os
 
@@ -550,12 +571,104 @@ def export_student_info_for_local_mode(student_info: dict) -> str:
     return filename
 
 
-if __name__ == "__main__":
-    # 选择运行模式
-    mode, api_key = setup_api_mode()
+def generate_documents_from_plan(student_info: dict, plan_content: dict,
+                                 generate_ppt: bool = True) -> dict:
+    """
+    根据教案内容直接生成 Word 和 PPT 文档，跳过 AI 生成和文件轮询通信。
 
-    # 解析命令行参数获取学生信息
-    student_info, input_mode = parse_cli_args()
+    这是 --plan-content 模式的核心函数，也供主 AI 直接调用。
+
+    Args:
+        student_info: 学生信息字典
+        plan_content: 教案内容字典（JSON 格式）
+        generate_ppt: 是否生成 PPT
+
+    Returns:
+        dict: 生成结果
+    """
+    output_dir = get_output_dir()
+    os.makedirs(output_dir, exist_ok=True)
+
+    print(f"\n[文档生成] 学生：{student_info['name']} | 课题：{student_info['topic']}")
+
+    # Step 1: 数学符号书面化
+    print("[文档生成] 规范化数学符号...")
+    try:
+        plan_content = normalize_plan_content(plan_content)
+    except Exception as e:
+        print(f"[警告] 数学符号规范化失败: {e}")
+
+    # Step 2: 提取配图需求
+    image_requirements = extract_image_requirements(plan_content, student_info)
+    kp_count = image_requirements["total_kp_with_image"]
+    ex_count = image_requirements["total_ex_with_image"]
+    print(f"[文档生成] 配图需求: {kp_count} 个知识点配图, {ex_count} 个例题配图")
+
+    if kp_count > 0 or ex_count > 0:
+        save_image_requirements(image_requirements, output_dir)
+
+    image_map = {}
+
+    # Step 3: 生成 Word
+    print("[文档生成] 生成 Word 文档...")
+    word_file = None
+    try:
+        word_file = _get_tutoring_prep().create_teaching_plan(
+            student_info, plan_content, output_dir, image_map
+        )
+        print(f"[文档生成] Word 已保存: {word_file}")
+    except Exception as e:
+        print(f"[文档生成] Word 生成失败: {e}")
+
+    # Step 4: 生成 PPT
+    ppt_file = None
+    if generate_ppt and PPT_GENERATOR_AVAILABLE:
+        print("[文档生成] 生成 PPT 演示文稿...")
+        try:
+            ppt_file = create_teaching_ppt(
+                student_info, plan_content, output_path=None, image_map=image_map
+            )
+            print(f"[文档生成] PPT 已保存: {ppt_file}")
+        except Exception as e:
+            print(f"[文档生成] PPT 生成失败: {e}")
+
+    result = {
+        "success": word_file is not None,
+        "student_info": student_info,
+        "plan_content": plan_content,
+        "word_file": word_file,
+        "ppt_file": ppt_file,
+        "mode": "direct",
+    }
+
+    # Step 5: 保存报告
+    save_generation_report(result)
+
+    return result
+
+
+if __name__ == "__main__":
+    # === 先解析 CLI 参数，避免交互阻塞 ===
+    student_info, input_mode, force_local, plan_content = parse_cli_args()
+
+    # === 模式3：直接读取教案内容 JSON 文件生成文档（无需 AI 调用，无需交互） ===
+    if input_mode == "plan_content":
+        print("\n" + "=" * 50)
+        print("直接根据教案内容生成文档")
+        print("=" * 50)
+        if not student_info.get("name"):
+            student_info["name"] = "未知学生"
+        result = generate_documents_from_plan(student_info, plan_content, generate_ppt=True)
+        if result["success"]:
+            print(f"\n文档生成成功！")
+            print(f"Word: {result['word_file']}")
+            print(f"PPT:  {result['ppt_file']}")
+        else:
+            print(f"\n文档生成失败")
+        exit(0)
+
+    # === 模式1/2：需要选择 API 模式或交互录入学生信息 ===
+    mode, api_key = setup_api_mode(force_local=force_local)
 
     # 如果没有命令行参数，交互式输入
     if not student_info:
@@ -584,63 +697,13 @@ if __name__ == "__main__":
         plan_content = result["plan_content"]
         print(f"\n[本地模式] 教案生成成功，正在生成文档...")
 
-        # 数学符号规范化
-        try:
-            plan_content = normalize_plan_content(plan_content)
-        except Exception as e:
-            print(f"[警告] 数学符号规范化失败: {e}")
-
-        # 提取配图需求
-        image_requirements = extract_image_requirements(plan_content, student_info)
-        kp_count = image_requirements["total_kp_with_image"]
-        ex_count = image_requirements["total_ex_with_image"]
-        print(f"[本地模式] 配图需求: {kp_count} 个知识点配图, {ex_count} 个例题配图")
-
-        if kp_count > 0 or ex_count > 0:
-            save_image_requirements(image_requirements)
-
-        # 生成 Word 文档
-        print("正在生成 Word 文档...")
-        try:
-            word_file = _get_tutoring_prep().create_teaching_plan(
-                student_info, plan_content, output_dir=None, image_map={}
-            )
-            print(f"Word 文档已生成: {word_file}")
-        except Exception as e:
-            print(f"Word 文档生成失败: {e}")
-            word_file = None
-
-        # 生成 PPT
-        ppt_file = None
-        if PPT_GENERATOR_AVAILABLE:
-            print("正在生成 PPT 演示文稿...")
-            try:
-                ppt_file = create_teaching_ppt(
-                    student_info, plan_content, output_path=None, image_map={}
-                )
-                print(f"PPT 演示文稿已生成: {ppt_file}")
-            except Exception as e:
-                print(f"PPT 生成失败: {e}")
-
-        # 保存生成报告
-        generation_result = {
-            "success": True,
-            "student_info": student_info,
-            "plan_content": plan_content,
-            "word_file": word_file,
-            "ppt_file": ppt_file,
-            "performance": {
-                "latency_ms": result.get("latency_ms", 0),
-                "total_tokens": result.get("total_tokens", 0),
-                "model": "local"
-            }
-        }
-        save_generation_report(generation_result)
+        # 使用抽取出的公共函数完成后续所有文档生成工作
+        doc_result = generate_documents_from_plan(student_info, plan_content, generate_ppt=True)
 
         print("\n" + "=" * 50)
         print("Generation SUCCESS!")
-        print(f"Word file: {word_file}")
-        print(f"PPT file: {ppt_file}")
+        print(f"Word file: {doc_result.get('word_file')}")
+        print(f"PPT file: {doc_result.get('ppt_file')}")
         exit(0)
     else:
         # Gitee.AI API 模式
