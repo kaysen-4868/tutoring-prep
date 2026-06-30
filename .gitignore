@@ -176,13 +176,15 @@ __pycache__/
 !教案/.gitkeep
 
 # API 调用日志
-tutoring_prep/scripts/call_logs/
+call_logs/
 
 # 本地模式请求/响应文件
-tutoring_prep/scripts/local_requests/
+local_requests/
 
 # 学生信息和学习计划索引
-tutoring_prep/scripts/memory/
+memory/
+
+generation_reports/
 
 # Claude Code 本地设置
 .claude/settings.local.json
