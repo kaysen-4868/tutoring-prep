@@ -251,7 +251,7 @@ def generate_teaching_plan_with_ai(
     if generate_ppt and PPT_GENERATOR_AVAILABLE:
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating PPT...")
         try:
-            ppt_file = create_teaching_ppt(student_info, plan_content, output_path=None, api_key=api_key, image_map=image_map)
+            ppt_file = create_teaching_ppt(student_info, plan_content, output_path=None, image_map=image_map)
             print(f"[{datetime.now().strftime('%H:%M:%S')}] PPT saved: {ppt_file}")
         except Exception as e:
             print(f"[{datetime.now().strftime('%H:%M:%S')}] PPT generation failed: {str(e)}")
@@ -615,7 +615,7 @@ if __name__ == "__main__":
             print("正在生成 PPT 演示文稿...")
             try:
                 ppt_file = create_teaching_ppt(
-                    student_info, plan_content, output_path=None, api_key=None, image_map={}
+                    student_info, plan_content, output_path=None, image_map={}
                 )
                 print(f"PPT 演示文稿已生成: {ppt_file}")
             except Exception as e:

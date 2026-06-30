@@ -113,7 +113,7 @@ def run_local_generation(student_info: dict, plan_content: dict = None) -> dict:
         from ppt_generator import create_teaching_ppt
         print("[本地模式] 正在生成 PPT 演示文稿...")
         ppt_file = create_teaching_ppt(
-            student_info, plan_content, output_path=None, api_key=None, image_map={}
+            student_info, plan_content, output_path=None, image_map={}
         )
         display_ppt = normalize_path_display(ppt_file)
         print(f"[本地模式] PPT 演示文稿已生成: {display_ppt}")

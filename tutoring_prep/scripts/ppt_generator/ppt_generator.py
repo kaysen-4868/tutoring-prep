@@ -724,7 +724,7 @@ def _create_summary_slide(prs, plan_content):
     return slide
 
 
-def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=None, image_map=None):
+def create_teaching_ppt(student_info, plan_content, output_path=None, image_map=None):
     """
     生成教学 PPT
 
@@ -732,7 +732,6 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
         student_info: dict, 学生信息
         plan_content: dict, 教案内容
         output_path: str, 输出路径（可选），默认保存到 教案 文件夹
-        api_key: str, Gitee.AI API密钥（可选），用于生成知识配图
         image_map: dict, 配图映射表（可选），key 为 'kp_0', 'ex_0' 等
 
     返回:
@@ -764,50 +763,6 @@ def create_teaching_ppt(student_info, plan_content, output_path=None, api_key=No
         for i in range(len(knowledge_points)):
             if f'kp_{i}' in image_map:
                 image_paths[i] = image_map[f'kp_{i}']
-
-    # 如果没有 image_map 配图但提供了 api_key，尝试 AI 生成配图（降级）
-    if not image_paths and api_key and knowledge_points:
-        try:
-            sys.path.insert(0, get_scripts_dir())
-            from model_service import GiteeAIModelService
-
-            service = GiteeAIModelService(api_key=api_key)
-            # 使用预先计算好的 OUTPUT_DIR（项目根目录/教案）
-            images_dir = OUTPUT_DIR
-            os.makedirs(images_dir, exist_ok=True)
-
-            for i, kp in enumerate(knowledge_points):
-                if i in image_paths:
-                    continue  # 已有 GeoGebra 配图
-                prompt = f"教育插图：解释{student_info['subject']}概念'{kp.get('名称', '')}'，"
-                prompt += f"定义：{kp.get('定义', '')}，"
-                prompt += f"通俗解释：{kp.get('解释', '')}，"
-                prompt += f"风格：简洁清晰的教学插图，适合家教备课"
-
-                result = service.generate_image(prompt=prompt, size="1024x1024", n=1)
-                if result.get("success"):
-                    images = result.get("images", [])
-                    if images:
-                        img_data = images[0]
-                        img_path = os.path.join(
-                            images_dir,
-                            f"{student_info['name']}_{student_info['topic']}_配图_{i+1}.png"
-                        )
-                        if img_data.startswith('http'):
-                            import requests as req
-                            img_response = req.get(img_data)
-                            if img_response.status_code == 200:
-                                with open(img_path, 'wb') as f:
-                                    f.write(img_response.content)
-                                image_paths[i] = img_path
-                        else:
-                            import base64
-                            img_bytes = base64.b64decode(img_data)
-                            with open(img_path, 'wb') as f:
-                                f.write(img_bytes)
-                            image_paths[i] = img_path
-        except Exception as e:
-            print(f"AI配图生成失败: {e}")
 
     for i, kp in enumerate(knowledge_points):
         _create_knowledge_slide(prs, kp, i + 1, image_path=image_paths.get(i))
