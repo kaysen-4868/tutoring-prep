@@ -437,8 +437,9 @@ def parse_cli_args():
     parser.add_argument("--exam-type", help="考试类型（可选）")
     parser.add_argument("--weak-points", help="主要薄弱点（可选）")
     parser.add_argument("--learning-style", help="学习风格（可选）")
-    parser.add_argument("--teaching-style", help="教学风格（可选）")
+    parser.add_argument("--teaching-style", help="教学风格��可选）")
     parser.add_argument("--duration", "-d", type=int, help="课时长（分钟，默认60）")
+    parser.add_argument("--local", "-l", action="store_true", help="强制使用本地模式（无需 API Key）")
 
     args = parser.parse_args()
 
@@ -466,8 +467,8 @@ def parse_cli_args():
         if args.duration:
             student_info["duration"] = args.duration
         _save_student_info_to_memory(student_info)
-        return student_info, "cli"
-    return None, None
+        return student_info, "cli", args.local
+    return None, None, args.local
 
 
 def setup_api_mode():

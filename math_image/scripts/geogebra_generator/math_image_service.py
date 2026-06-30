@@ -6,12 +6,15 @@
 同时通过参数验证确保安全性。
 
 用法:
-    service = MathImageService(api_key="your_key", output_dir="教案")
+    service = MathImageService(api_key="your_key")
     img_path = service.generate_for_knowledge_point(kp, student_info, index)
 """
 import os
 import sys
 import logging
+
+# 脚本所在目录（用于计算项目根目录下的绝对路径）
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 from datetime import datetime
 from typing import Optional, Dict, Any, Tuple
 
@@ -51,8 +54,9 @@ class MathImageService:
     所有参数都经过严格验证，确保安全性。
     """
 
-    # 默认配置
-    DEFAULT_OUTPUT_DIR = "教案"
+    # 默认配置（项目根目录下的 教案 文件夹）
+    # 从 math_image/scripts/geogebra_generator 上溯3层到项目根目录
+    DEFAULT_OUTPUT_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..', '..', '教案'))
     DEFAULT_WIDTH = 1200
     DEFAULT_HEIGHT = 900
     DEFAULT_DPI = 150
@@ -74,7 +78,7 @@ class MathImageService:
 
         参数:
             api_key: Gitee.AI API密钥（可选，用于AI解析模式）
-            output_dir: 输出目录，默认为当前目录下的"教案"文件夹
+            output_dir: 输出目录，默认为项目根目录下的"教案"文件夹
             width: 默认图片宽度
             height: 默认图片高度
         """
@@ -734,14 +738,14 @@ class MathImageService:
 # 便捷函数
 def create_math_image_service(
     api_key: str = None,
-    output_dir: str = "教案"
+    output_dir: str = None
 ) -> MathImageService:
     """
     创建数学图片服务的便捷函数
 
     参数:
         api_key: Gitee.AI API密钥（可选）
-        output_dir: 输出目录
+        output_dir: 输出目录，默认为项目根目录下的 教案 文件夹
 
     返回:
         MathImageService 实例
