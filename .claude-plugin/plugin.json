@@ -1,5 +1,5 @@
 {
-  "name": "tutoring_prep",
+  "name": "tutoring-prep",
   "description": "AI家教备课助手：自动生成Word教案和PPT演示文稿，支持数学符号处理和学生信息记忆",
   "version": "1.0.0",
   "author": {
