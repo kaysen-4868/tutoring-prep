@@ -1,5 +1,5 @@
 ---
-name: math-image
+name: math_image
 description: >
   数学图片生成助手。根据自然语言描述，自动生成数学函数图像、几何示意图、
   3D 曲面图等。支持 GeoGebra 数学图形引擎。与备课 skill（tutoring_prep）配合使用：

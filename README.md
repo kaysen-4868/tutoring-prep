@@ -1,4 +1,4 @@
-# 📚 tutoring-prep
+# 📚 tutoring_prep
 
 <div align="center">
 
