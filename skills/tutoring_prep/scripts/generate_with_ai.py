@@ -11,7 +11,7 @@ import json
 import importlib.util
 from datetime import datetime
 
-from utils import setup_windows_encoding, get_output_dir, get_project_root
+from utils import setup_windows_encoding, get_output_dir, get_project_root, repair_plan_content, safe_json_read
 from memory_manager import save_student_info as _save_student_info_to_memory
 
 # Windows 编码设置
@@ -36,7 +36,7 @@ def _get_tutoring_prep():
     return _tutoring_prep_cache
 
 from model_service import GiteeAIModelService, get_call_stats
-from local_model_service import LocalModelService
+from local_model_service import build_prompt
 
 # 导入数学符号规范化工具
 from math_normalizer import normalize_plan_content
@@ -294,6 +294,12 @@ def generate_teaching_plan_with_ai(
 
     plan_content = result["plan_content"]
 
+    # ===== Step 0: 字段名自动修复（拼音/英文缩写 → 正确中文键名）=====
+    try:
+        plan_content = repair_plan_content(plan_content)
+    except Exception as e:
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Field name repair warning: {e}")
+
     print(f"[{datetime.now().strftime('%H:%M:%S')}] Content generated successfully")
     print(f"[{datetime.now().strftime('%H:%M:%S')}] Latency: {result['latency_ms']}ms | Tokens: {result['total_tokens']}")
 
@@ -547,8 +553,7 @@ def parse_cli_args():
     # === 模式3：直接读取教案内容 JSON 文件 ===
     if args.plan_content:
         try:
-            with open(args.plan_content, "r", encoding="utf-8") as f:
-                data = json.load(f)
+            data = safe_json_read(args.plan_content)
         except Exception as e:
             print(f"读取教案内容文件失败: {e}")
             sys.exit(1)
@@ -690,6 +695,12 @@ def generate_documents_from_plan(student_info: dict, plan_content: dict,
 
     print(f"\n[文档生成] 学生：{student_info['name']} | 课题：{student_info['topic']}")
 
+    # Step 0: 字段名自动修复（拼音/英文缩写 → 正确中文键名）
+    try:
+        plan_content = repair_plan_content(plan_content)
+    except Exception as e:
+        print(f"[警告] 字段名修复失败: {e}")
+
     # Step 1: 数学符号书面化
     print("[文档生成] 规范化数学符号...")
     try:
@@ -790,26 +801,32 @@ if __name__ == "__main__":
     print("=" * 50)
 
     if mode == "local":
-        # 本地模式：使用 LocalModelService，由主 AI 生成教案
-        print("\n[本地模式] 正在等待主 AI 生成教案...")
-        local_service = LocalModelService()
-        result = local_service.generate_teaching_plan(student_info)
+        # 本地模式：主 AI（Claude Code）直接生成教案内容
+        # 不再通过文件轮询通信，而是 AI 直接生成 plan_content
+        # 然后调用 --plan-content 模式生成 Word/PPT 文档
+        print("\n" + "=" * 60)
+        print("  本地模式 — 直接向主 AI 请求教案内容")
+        print("=" * 60)
+        print()
+        print(f"  学生：{student_info['name']}")
+        print(f"  课题：{student_info['topic']}")
+        print(f"  科目：{student_info['subject']} | 年级：{student_info['grade']}")
+        print(f"  课时：{student_info.get('duration', 60)} 分钟")
+        print()
+        print("  [流程] 主 AI 直接生成 plan_content JSON")
+        print("       → 保存到文件")
+        print(f"       → 运行: python generate_with_ai.py --plan-content <文件路径>")
+        print("=" * 60)
 
-        if not result["success"]:
-            print(f"\n[本地模式] 教案生成失败: {result['error']}")
-            exit(1)
-
-        # 教案生成成功，继续生成文档
-        plan_content = result["plan_content"]
-        print(f"\n[本地模式] 教案生成成功，正在生成文档...")
-
-        # 使用抽取出的公共函数完成后续所有文档生成工作
-        doc_result = generate_documents_from_plan(student_info, plan_content, generate_ppt=True)
-
-        print("\n" + "=" * 50)
-        print("Generation SUCCESS!")
-        print(f"Word file: {doc_result.get('word_file')}")
-        print(f"PPT file: {doc_result.get('ppt_file')}")
+        # 输出提示词作为参考
+        print("\n[提示词模板 — 供 AI 参考 JSON 格式]\n")
+        print(build_prompt(student_info))
+        print("\n" + "=" * 60)
+        print("请主 AI 生成教案 JSON 后执行以下步骤：")
+        print("  1. 调用 create_response_file() 保存为 JSON 文件")
+        print("  2. 运行 python generate_with_ai.py --plan-content <文件路径>")
+        print("  3. 脚本将自动生成 Word 文档和 PPT 演示文稿")
+        print("=" * 60)
         exit(0)
     else:
         # Gitee.AI API 模式

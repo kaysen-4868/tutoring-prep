@@ -81,7 +81,7 @@ skills/tutoring_prep/
 │   ├── generate_with_ai.py   # 主程序入口
 │   ├── app.py                # Word 教案生成器
 │   ├── math_normalizer.py    # 数学符号书面化工具
-│   ├── local_model_service.py # 本地模式服务
+│   ├── local_model_service.py # 本地模式工具（build_prompt/create_response_file）
 │   ├── local_run.py          # 本地模式文档生成
 │   ├── memory_manager.py     # 学生信息管理
 │   ├── utils.py              # 工具函数
@@ -90,7 +90,7 @@ skills/tutoring_prep/
 │   │   ├── __init__.py
 │   │   ├── ppt_generator.py  # PPT 生成器
 │   │   └── README.md
-│   ├── local_requests/       # 本地模式文件通信
+│   ├── local_requests/       # 本地模式生成的计划文件（供--plan-content使用）
 │   ├── call_logs/            # API 调用日志 (JSONL)
 │   ├── generation_reports/   # 生成报告
 │   └── memory/

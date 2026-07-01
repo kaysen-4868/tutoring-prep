@@ -32,13 +32,15 @@ if ppt_generator_dir not in sys.path:
     sys.path.insert(0, ppt_generator_dir)
 
 
-def run_local_generation(student_info: dict, plan_content: dict = None) -> dict:
+def run_local_generation(student_info: dict, plan_content: dict) -> dict:
     """
     运行本地模式文档生成
 
+    主 AI 生成 plan_content 后调用此函数生成 Word 和 PPT 文档。
+
     Args:
         student_info: 学生信息字典
-        plan_content: 教案内容字典（如果为 None，则调用本地模型服务）
+        plan_content: 教案内容字典（必需，由主 AI 直接生成）
 
     Returns:
         dict: 包含生成结果的字典
@@ -49,25 +51,16 @@ def run_local_generation(student_info: dict, plan_content: dict = None) -> dict:
     print(f"\n[本地模式] 开始生成文档...")
     print(f"[本地模式] 学生: {student_name} | 课题: {topic}")
 
-    # 如果没有教案内容，从本地模型服务获取
     if plan_content is None:
-        from local_model_service import LocalModelService
-        local_service = LocalModelService()
-        result = local_service.generate_teaching_plan(student_info)
-
-        if not result["success"]:
-            print(f"[本地模式] 教案生成失败: {result.get('error')}")
-            return {
-                "success": False,
-                "error": result.get('error'),
-                "student_info": student_info,
-                "plan_content": None,
-                "word_file": None,
-                "ppt_file": None
-            }
-
-        plan_content = result["plan_content"]
-        print(f"[本地模式] 教案内容已获取")
+        print("[本地模式] 错误：plan_content 不能为空。请先让主 AI 生成教案内容。")
+        return {
+            "success": False,
+            "error": "plan_content 不能为空。请使用 --plan-content 参数传入教案 JSON。",
+            "student_info": student_info,
+            "plan_content": None,
+            "word_file": None,
+            "ppt_file": None
+        }
 
     # 数学符号规范化
     from math_normalizer import normalize_plan_content

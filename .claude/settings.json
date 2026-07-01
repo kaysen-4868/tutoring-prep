@@ -11,7 +11,10 @@
       "Bash(python -c \"import ast; ast.parse\\(open\\('skills/tutoring_prep/scripts/local_run.py', encoding='utf-8'\\).read\\(\\)\\); print\\('local_run.py: OK'\\)\")",
       "Bash(git add *)",
       "Bash(git restore *)",
-      "Bash(git commit -m 'fix: 本地模式运行时自动补全缺失的配图需求字段 *)"
+      "Bash(git commit -m 'fix: 本地模式运行时自动补全缺失的配图需求字段 *)",
+      "Bash(python -c \"import py_compile; py_compile.compile\\('skills/tutoring_prep/scripts/utils.py', doraise=True\\); print\\('utils.py OK'\\)\")",
+      "Bash(python -c \"import py_compile; py_compile.compile\\('skills/tutoring_prep/scripts/generate_with_ai.py', doraise=True\\); print\\('generate_with_ai.py OK'\\)\")",
+      "Bash(git commit -m 'fix: 防御中文引号JSON解析失败 & 上下文感知字段名映射 *)"
     ]
   }
 }

@@ -27,12 +27,10 @@ description: >
 
 ## 🟢 模式 2：本地模式（无需 API Key）
 
-- 由 Claude Code（主 AI）直接生成
-- 通过文件机制通信：
-  - **请求文件** → `local_requests/{学生}_{课题}_request.json`
-  - **响应文件** → `local_requests/{学生}_{课题}_response.json`（由主 AI 通过 `LocalModelService.create_response_file()` 写入）
-- 流程：`信息收集 → 写入请求 → 等待响应 → 读取教案 → 文档生成`
-- 处理完成后响应文件自动归档到 `archive/` 子目录
+- 由 Claude Code（主 AI）直接生成教案内容
+- 流程简化：`信息收集 → 主 AI 生成教案 JSON → 调用 Python 生成 Word/PPT`
+- 不再需要文件轮询通信，直接由 AI 生成 plan_content 后以 `--plan-content` 参数传入 Python
+- 也可调用 `local_model_service.py` 中的工具函数辅助保存 JSON 文件
 
 > 检测到 API Key 空值或无效时，自动询问用户选择运行模式。
 
@@ -127,7 +125,7 @@ description: >
 2. 生成课程预览大纲 → 用户确认或修改
 3. 用户确认后调用模型生成详细教案：
    - **API 模式** → `GiteeAIModelService.generate_teaching_plan()`
-   - **本地模式** → 写入请求文件 → 主 AI 生成后通过 `LocalModelService.create_response_file()` 写入响应
+   - **本地模式** → 主 AI 直接生成教案 JSON（参考 `build_prompt()` 的格式）
 4. 生成 Word 文档 + PPT 演示文稿
 5. 询问「是否将本次教案加入学习计划？」（如已有该学生计划）
 6. 数学/理科教案 → 提示用户可用 `math_image` skill 生成配图
@@ -295,7 +293,7 @@ pip install python-docx python-pptx Pillow requests python-dotenv
 | 功能 | 模块 | 关键方法 |
 |------|------|----------|
 | Gitee.AI 文本模型 | `model_service.py` | `GiteeAIModelService.generate_teaching_plan()` |
-| 本地模式服务 | `local_model_service.py` | `generate_teaching_plan()` / `create_response_file()` / `get_pending_requests()` |
+| 本地模式工具 | `local_model_service.py` | `build_prompt()` — JSON 格式参考 / `create_response_file()` — 保存 plan_content |
 | Word 文档生成 | `app.py` | `create_teaching_plan()` |
 | PPT 生成 | `ppt_generator/ppt_generator.py` | `create_teaching_ppt()` |
 | 数学符号规范化 | `math_normalizer.py` | `latex_to_unicode()` / `normalize_plan_content()` |
@@ -310,4 +308,4 @@ pip install python-docx python-pptx Pillow requests python-dotenv
 - **无 emoji**：代码输出不要包含 emoji（Windows GBK 编码限制）
 - **教案目录**：确保 `教案/` 文件夹存在，不存在则自动创建
 - **配图流程**：由用户手动复制粘贴题目到 `math_image` skill 单独生成
-- **本地模式**：主 AI 需要将生成的教案写入响应文件或调用 `LocalModelService.create_response_file()`
+- **本地模式**：主 AI 直接生成教案 JSON，保存到文件后以 `--plan-content` 参数调用 Python 生成文档

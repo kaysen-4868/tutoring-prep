@@ -131,11 +131,11 @@ python tutoring_prep/scripts/generate_with_ai.py
 
 ### 模式二：本地模式（无需 API Key）
 
-无需 API Key，由 **Claude Code（主 AI）** 直接生成教案，通过文件机制通信：
+无需 API Key，由 **Claude Code（主 AI）** 直接生成教案，流程更简洁高效：
 
-1. 脚本写入 **请求文件** → `local_requests/{学生}_{课题}_request.json`
-2. 主 AI 读取请求 → 调用 `LocalModelService.create_response_file()` 写入 **响应文件**
-3. 响应文件处理完成后 → 自动归档到 `archive/` 子目录
+1. 主 AI 直接生成 plan_content（参考 `build_prompt()` 的 JSON 格式）
+2. 保存为 JSON 文件（可调用 `create_response_file()` 辅助）
+3. 以 `--plan-content` 参数调用 Python 脚本生成 Word 和 PPT 文档
 
 ---
 
