@@ -32,12 +32,12 @@
 ## 🏗️ 技术架构
 
 ```
-┌─ 用户输入学生信息 ─────────────────────────────────────────────┐
+┌─ 用户输入学生信息 ────────────────────────────────────────────────────┐
                               │
                               ▼
-┌─────────────────── generate_with_ai.py ───────────────────────┐
-│  主程序编排流程：收集信息 → AI生成 → 符号规范化 → 文档生成     │
-└────────┬──────────┬─────────────┬──────────────┬──────────────┘
+┌────────────── skills/tutoring_prep/scripts/generate_with_ai.py ────┐
+│  主程序编排流程：收集信息 → AI生成 → 符号规范化 → 文档生成           │
+└────────┬──────────┬─────────────┬──────────────┬───────────────────┘
          │          │             │              │
          ▼          ▼             ▼              ▼
 ┌────────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────┐
@@ -54,7 +54,7 @@
 └──────────┘ └──────────┘ └──────────────┘ └─────────────┘
 ```
 
-> **数学/理科配图**（函数图像、几何图形、3D 曲面）由独立的 `math_image` skill 负责，调用 GeoGebra 引擎生成。
+> **数学/理科配图**（函数图像、几何图形、3D 曲面）由独立的 `skills/math_image` skill 负责，调用 GeoGebra 引擎生成。
 
 ---
 
@@ -250,29 +250,49 @@ python tutoring_prep/scripts/generate_with_ai.py
 ## 📁 项目结构
 
 ```
-tutoring_prep/
-├── SKILL.md                         # 技能定义（触发词：我要备课）
-├── templete.txt                     # Word 排版规范
-└── scripts/
-    ├── generate_with_ai.py          # ⭐ 主程序入口
-    ├── app.py                       # Word 教案生成器
-    ├── math_normalizer.py           # 数学符号书面化（LaTeX → Unicode）
-    ├── model_service.py             # Gitee.AI API 封装
-    ├── local_model_service.py       # 本地模式服务
-    ├── local_run.py                 # 本地模式文档生成封装
-    ├── memory_manager.py            # 学生信息 & 学习计划管理
-    ├── utils.py                     # 工具函数（编码、路径、JSON）
-    ├── ppt_generator/
-    │   ├── __init__.py
-    │   ├── ppt_generator.py         # PPT 生成器（16:9 宽屏）
-    │   └── README.md
-    ├── local_requests/              # 本地模式文件通信
-    │   └── archive/                 # 已处理响应归档
-    ├── call_logs/                   # API 调用日志 (JSONL)
-    ├── generation_reports/          # 生成报告 (JSON)
-    └── memory/
-        ├── students.json            # 学生信息索引
-        └── learning_plans.json      # 长期学习计划
+📁 项目根目录/
+├── CLAUDE.md                        # 项目指南（供 Claude Code 使用）
+├── README.md                        # 本文件
+├── LICENSE                          # MIT License
+├── requirements.txt                 # Python 依赖清单
+├── .env.example                     # API 密钥模板（复制为 .env 使用）
+├── .gitignore                       # Git 忽略规则
+├── .claude-plugin/
+│   └── plugin.json                  # Claude Code 插件注册
+│
+├── skills/tutoring_prep/            # 🎯 备课 Skill 主目录
+│   ├── SKILL.md                     # 技能定义（触发词：我要备课）
+│   ├── templete.txt                 # Word 排版规范
+│   └── scripts/
+│       ├── generate_with_ai.py      # ⭐ 主程序入口
+│       ├── app.py                   # Word 教案生成器
+│       ├── math_normalizer.py       # 数学符号书面化（LaTeX → Unicode）
+│       ├── model_service.py         # Gitee.AI API 封装
+│       ├── local_model_service.py   # 本地模式服务
+│       ├── local_run.py             # 本地模式文档生成封装
+│       ├── memory_manager.py        # 学生信息 & 学习计划管理
+│       ├── utils.py                 # 工具函数（编码、路径、JSON）
+│       ├── ppt_generator/
+│       │   ├── __init__.py
+│       │   ├── ppt_generator.py     # PPT 生成器（16:9 宽屏）
+│       │   └── README.md
+│       ├── local_requests/          # 本地模式文件通信
+│       │   └── archive/             # 已处理响应归档
+│       ├── call_logs/               # API 调用日志 (JSONL)
+│       ├── generation_reports/      # 生成报告 (JSON)
+│       └── memory/
+│           ├── students.json        # 学生信息索引
+│           └── learning_plans.json  # 长期学习计划
+│
+├── skills/math_image/               # 📐 配图 Skill 主目录
+│   ├── SKILL.md                     # 技能定义（触发词：生成配图）
+│   └── scripts/
+│       ├── image_generator.py       # 配图生成入口
+│       └── geogebra_generator/
+│           ├── geogebra_api.py      # 2D/3D 绘图引擎（Pillow + numpy）
+│           ├── validators.py        # 表达式安全校验
+│           ├── demo.py              # 使用示例
+│           └── 数学图片生成经验.md    # 经验规范文档
 
 教案/                                # 📄 输出目录（自动创建）
 ```
@@ -375,4 +395,4 @@ print(f"总 Token 消耗: {stats['total_tokens']}")
 
 ## 📜 License
 
-**MIT License** © 2025 — 自由使用、修改和分发。
+**MIT License** © 2025-2026 — 自由使用、修改和分发。

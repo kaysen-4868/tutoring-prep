@@ -17,7 +17,7 @@ generate_with_ai.py  (主程序，编排流程)
        ├──────────────────┬──────────────────┐
        ▼                  ▼                  ▼
 model_service.py     app.py (Word)      math_image_service.py
-  (Gitee.AI API)     ppt_generator/     geogebra_generator/
+  (Gitee.AI API)     ppt_generator/     (skills/math_image)
        │               (PPT)             (GeoGebra 数学图)
        ▼                  │                  │
 call_logs/               │                  │
@@ -65,7 +65,7 @@ call_logs/               │                  │
 - 自动调用 `latex_to_unicode()` 转换数学符号
 - 16:9 宽屏格式
 
-**geogebra_generator/geogebra_api.py** - GeoGebra 数学图形引擎
+**geogebra_generator/geogebra_api.py** - GeoGebra 数学图形引擎 (skills/math_image)
 - `generate_math_image()` - 2D 函数/几何图形生成（Pillow + numpy 渲染）
 - `generate_3d_math_image()` - 3D 曲面图生成（含颜色映射、视角控制）
 - `MathPlotter` / `MathPlotter3D` - 底层绘图引擎
@@ -74,30 +74,45 @@ call_logs/               │                  │
 ## 项目文件位置
 
 ```
-tutoring_prep/
+skills/tutoring_prep/
 ├── SKILL.md              # 技能定义（触发词：我要备课）
 ├── templete.txt          # Word 文档排版规范
+├── scripts/
+│   ├── generate_with_ai.py   # 主程序入口
+│   ├── app.py                # Word 教案生成器
+│   ├── math_normalizer.py    # 数学符号书面化工具
+│   ├── local_model_service.py # 本地模式服务
+│   ├── local_run.py          # 本地模式文档生成
+│   ├── memory_manager.py     # 学生信息管理
+│   ├── utils.py              # 工具函数
+│   ├── model_service.py      # Gitee.AI API 封装
+│   ├── ppt_generator/
+│   │   ├── __init__.py
+│   │   ├── ppt_generator.py  # PPT 生成器
+│   │   └── README.md
+│   ├── local_requests/       # 本地模式文件通信
+│   ├── call_logs/            # API 调用日志 (JSONL)
+│   ├── generation_reports/   # 生成报告
+│   └── memory/
+│       ├── students.json     # 学生信息索引
+│       └── learning_plans.json # 长期学习计划
+
+skills/math_image/           # 配图 Skill
+├── SKILL.md
 └── scripts/
-    ├── generate_with_ai.py   # 主程序入口
-    ├── app.py                # Word 教案生成器
-    ├── math_normalizer.py    # 数学符号书面化工具
-    ├── math_image_service.py # 数学图片安全服务（GeoGebra 封装）
-    ├── model_service.py      # Gitee.AI API 封装
-    ├── ppt_generator/
-    │   ├── __init__.py
-    │   ├── ppt_generator.py  # PPT 生成器
-    │   └── README.md
-    ├── memory/
-    │   ├── students.json       # 学生信息索引
-    │   └── learning_plans.json # 长期学习计划
-    └── call_logs/             # API 调用日志 (JSONL)
+    ├── image_generator.py
+    └── geogebra_generator/
+        ├── geogebra_api.py
+        ├── validators.py
+        ├── demo.py
+        └── 数学图片生成经验.md
 ```
 
 ## 运行方式
 
 ```bash
 # 主程序（直接生成示例教案）
-python tutoring_prep/scripts/generate_with_ai.py
+python skills/tutoring_prep/scripts/generate_with_ai.py
 
 # 或通过 skill 触发：用户说"我要备课"激活 tutoring_prep skill
 ```
@@ -114,7 +129,7 @@ pip install python-docx python-pptx Pillow requests python-dotenv
 - **GPU算力**：沐曦GPU (MXGPU)
 - **模型名称**：MiniMax-M2.7（注意：代码中使用连字符，非下划线）
 - **API接口**：OpenAI兼容格式
-- **API Endpoint**：https://api.gitee.com/v1
+- **API Endpoint**：https://ai.gitee.com/v1
 - **API 密钥**：配置在 `.env` 文件 `GITEE_AI_API_KEY`
 
 ## 文件输出
