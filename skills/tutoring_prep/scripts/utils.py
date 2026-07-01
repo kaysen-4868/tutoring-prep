@@ -61,12 +61,15 @@ def get_project_root() -> str:
 
 def get_output_dir() -> str:
     """
-    获取教案输出目录（项目根目录下的 '教案' 文件夹）
+    获取教案输出目录（当前工作目录下的 '教案' 文件夹）
+
+    使用 os.getcwd() 确保教案生成在当前工作目录（即用户打开 Claude Code 的文件夹），
+    而非 skill 的内部目录。这样用户在任意空白文件夹运行 skill，教案都会输出到该文件夹中。
 
     Returns:
         str: 教案输出目录的绝对路径
     """
-    return os.path.join(get_project_root(), "教案")
+    return os.path.join(os.getcwd(), "教案")
 
 
 # ===== JSON 文件操作 =====
