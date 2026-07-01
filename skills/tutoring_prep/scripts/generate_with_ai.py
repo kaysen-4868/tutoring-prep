@@ -56,6 +56,98 @@ except Exception:
     PPT_GENERATOR_AVAILABLE = False
 
 
+# 理科科目列表 — 用于判断是否自动生成配图需求
+STEM_SUBJECTS = {'数学', '物理', '化学', '生物', '地理', '科学', '信息技术', '编程', 'STEM'}
+
+
+def _is_stem_subject(subject: str) -> bool:
+    """判断是否为理科/STEM科目"""
+    return any(s in subject for s in STEM_SUBJECTS)
+
+
+def _generate_default_illustration(name: str, image_type_hint: str = '') -> dict:
+    """
+    根据知识点名称自动生成默认配图规格
+
+    Args:
+        name: 知识点名称或题目文本
+        image_type_hint: 期望配图类型提示
+
+    Returns:
+        dict: illustration 字典
+    """
+    # 根据名称关键词推断配图类型
+    if any(kw in name for kw in ['函数', '图像', '曲线', '抛物线', '双曲线',
+                                   '椭圆', '正弦', '余弦', '正切', '三角函数',
+                                   '指数', '对数', '幂函数', '方程', '坐标']):
+        image_type = 'function_plot'
+        description = f"绘制 {name} 的函数图像"
+    elif any(kw in name for kw in ['三角形', '四边形', '圆', '几何', '面积',
+                                    '体积', '平行四边形', '梯形', '正方',
+                                    '长方', '角', '向量', '对称', '旋转']):
+        image_type = 'geometry'
+        description = f"绘制 {name} 的几何示意图"
+    elif any(kw in name for kw in ['立体', '空间', '曲面', '旋转体', '球',
+                                    '圆锥', '圆柱', '棱柱', '棱锥']):
+        image_type = '3d_surface'
+        description = f"绘制 {name} 的立体图形"
+    else:
+        # 使用提示类型或默认函数图像
+        image_type = image_type_hint or 'function_plot'
+        description = f"绘制与 {name} 相关的示意图"
+
+    illustration = {
+        'need_image': True,
+        'image_type': image_type,
+        'description': description,
+        'function': '',
+        'x_range': [-5, 5],
+        'y_range': [-5, 5],
+    }
+    return illustration
+
+
+def ensure_illustration_fields(plan_content: dict, student_info: dict) -> dict:
+    """
+    确保教案内容中包含配图规格字段 (illustration)
+
+    当 AI 生成的教案缺失 illustration 字段时，根据科目和知识点名称
+    自动补充合理的默认配图规格，确保后续的配图提取和 math_image skill
+    能正常工作。
+
+    Args:
+        plan_content: 教案内容字典
+        student_info: 学生信息字典
+
+    Returns:
+        dict: 补全 illustration 后的教案内容
+    """
+    subject = student_info.get('subject', '')
+    is_stem = _is_stem_subject(subject)
+
+    # 处理 knowledge_points 中的配图字段
+    for kp in plan_content.get('knowledge_points', []):
+        ill = kp.get('illustration')
+        if not ill or not isinstance(ill, dict) or 'need_image' not in ill:
+            if is_stem:
+                kp_name = kp.get('名称', '')
+                kp['illustration'] = _generate_default_illustration(kp_name)
+            else:
+                kp['illustration'] = {'need_image': False, 'image_type': 'none'}
+
+    # 处理 examples 中的配图字段
+    for ex in plan_content.get('examples', []):
+        ill = ex.get('illustration')
+        if not ill or not isinstance(ill, dict) or 'need_image' not in ill:
+            if is_stem:
+                ex_text = ex.get('题', '')
+                ex['illustration'] = _generate_default_illustration(ex_text)
+            else:
+                ex['illustration'] = {'need_image': False, 'image_type': 'none'}
+
+    return plan_content
+
+
 def extract_image_requirements(plan_content: dict, student_info: dict) -> dict:
     """
     从教案内容中提取需要配图的知识点和例题
@@ -213,7 +305,14 @@ def generate_teaching_plan_with_ai(
     except Exception as e:
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Math normalization warning: {e}")
 
-    # ===== Step B: 提取配图需求并保存 =====
+    # ===== Step B: 补全缺失的配图规格字段 =====
+    try:
+        plan_content = ensure_illustration_fields(plan_content, student_info)
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Illustration fields ensured")
+    except Exception as e:
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] Illustration field warning: {e}")
+
+    # ===== Step C: 提取配图需求并保存 =====
     image_requirements = extract_image_requirements(plan_content, student_info)
     kp_count = image_requirements["total_kp_with_image"]
     ex_count = image_requirements["total_ex_with_image"]
@@ -223,7 +322,7 @@ def generate_teaching_plan_with_ai(
         image_req_file = save_image_requirements(image_requirements, output_dir)
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Image requirements saved: {image_req_file}")
 
-    # ===== Step C: 生成 Word 文档 =====
+    # ===== Step D: 生成 Word 文档 =====
     print(f"[{datetime.now().strftime('%H:%M:%S')}] Generating Word document...")
 
     image_map = {}
@@ -598,7 +697,14 @@ def generate_documents_from_plan(student_info: dict, plan_content: dict,
     except Exception as e:
         print(f"[警告] 数学符号规范化失败: {e}")
 
-    # Step 2: 提取配图需求
+    # Step 2: 补全缺失的配图规格字段（本地模式常用修复）
+    try:
+        plan_content = ensure_illustration_fields(plan_content, student_info)
+        print("[文档生成] 配图规格字段已补全")
+    except Exception as e:
+        print(f"[警告] 配图规格补全失败: {e}")
+
+    # Step 3: 提取配图需求
     image_requirements = extract_image_requirements(plan_content, student_info)
     kp_count = image_requirements["total_kp_with_image"]
     ex_count = image_requirements["total_ex_with_image"]
@@ -609,7 +715,7 @@ def generate_documents_from_plan(student_info: dict, plan_content: dict,
 
     image_map = {}
 
-    # Step 3: 生成 Word
+    # Step 4: 生成 Word
     print("[文档生成] 生成 Word 文档...")
     word_file = None
     try:
@@ -620,7 +726,7 @@ def generate_documents_from_plan(student_info: dict, plan_content: dict,
     except Exception as e:
         print(f"[文档生成] Word 生成失败: {e}")
 
-    # Step 4: 生成 PPT
+    # Step 5: 生成 PPT
     ppt_file = None
     if generate_ppt and PPT_GENERATOR_AVAILABLE:
         print("[文档生成] 生成 PPT 演示文稿...")

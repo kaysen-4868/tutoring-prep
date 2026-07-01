@@ -77,8 +77,15 @@ def run_local_generation(student_info: dict, plan_content: dict = None) -> dict:
     except Exception as e:
         print(f"[本地模式] 数学符号规范化警告: {e}")
 
+    # 补全缺失的配图规格字段（修复本地模式 AI 生成时漏掉 illustration 的问题）
+    from generate_with_ai import ensure_illustration_fields, extract_image_requirements, save_image_requirements
+    try:
+        plan_content = ensure_illustration_fields(plan_content, student_info)
+        print(f"[本地模式] 配图规格字段已补全")
+    except Exception as e:
+        print(f"[本地模式] 配图规格补全警告: {e}")
+
     # 提取配图需求
-    from generate_with_ai import extract_image_requirements, save_image_requirements
     image_requirements = extract_image_requirements(plan_content, student_info)
     kp_count = image_requirements["total_kp_with_image"]
     ex_count = image_requirements["total_ex_with_image"]
