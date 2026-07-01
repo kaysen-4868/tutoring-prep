@@ -1,0 +1,49 @@
+{
+  "name": "tutoring-prep",
+  "displayName": "AI 家教备课助手",
+  "version": "1.0.0",
+  "description": "专业家教备课助手。通过对话引导收集学生信息，调用 AI 生成教案内容，自动生成结构完整的 Word 格式教案和 PPT 演示文稿。支持 LaTeX 数学符号自动书面化转换、学生信息记忆索引、长期备课计划管理。",
+  "author": "备课.skill",
+  "license": "MIT",
+  "triggers": {
+    "keywords": [
+      "我要备课",
+      "备课",
+      "生成教案",
+      "写教案",
+      "教案"
+    ],
+    "patterns": [
+      "帮(我)?(准备|写|生成)(一(份|个))?教案",
+      "给.*(学生|孩子).*(准备|写|生成).*(教案|课)",
+      "我需要.*(教案|备课)",
+      "(明天|下周).*(课|上课).*(准备|教案)",
+      "(老师|家长).*(帮忙|需要).*(备课|教案)"
+    ],
+    "scenarios": [
+      "家长说「帮我准备明天的数学课」",
+      "老师说「我需要一份初三物理的教案」",
+      "家教说「给小明准备一次函数复习课的教案」",
+      "学生说「帮我生成一份椭圆知识点的教案」"
+    ]
+  },
+  "skills": [
+    {
+      "name": "tutoring_prep",
+      "triggers": ["我要备课", "备课"],
+      "entry": "SKILL.md",
+      "description": "完整备课流程：信息收集、教案生成、Word/PPT文档输出"
+    },
+    {
+      "name": "math_image",
+      "triggers": ["生成配图", "帮我画图", "配图"],
+      "entry": "math_image/SKILL.md",
+      "description": "数学图片生成：函数图像、几何图形、3D曲面"
+    }
+  ],
+  "entry": "SKILL.md",
+  "config": {
+    "output_dir": "教案/",
+    "memory_dir": "tutoring_prep/scripts/memory/"
+  }
+}
